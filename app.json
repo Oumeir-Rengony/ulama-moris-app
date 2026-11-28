@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ulama-moris-app",
+    "name": "Ulama Moris",
     "slug": "ulama-moris-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -40,6 +40,9 @@
           "dark": {
             "backgroundColor": "#292D25",
             "image": "./assets/images/splash-logo.png"
+          },
+          "android": {
+            "imageWidth": 128
           }
         }
       ],
