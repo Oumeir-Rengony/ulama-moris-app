@@ -5,11 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TrackInfo } from '@/components/NowPlaying/track-info';
 import { ScreenTopBar } from '@/components/ScreenTopBar';
+import { TrackInfoSkeleton } from '@/components/Skeleton';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 import { Text } from '@/components/ui/text';
+import { QueryBoundary } from '@/features/api/query-boundary';
 import type { Lecture } from '@/features/lectures/lecture.types';
-import { useLectureQuery } from '@/features/lectures/lectures.queries';
+import { useLectureSuspenseQuery } from '@/features/lectures/lectures.queries';
 
 import { fitArtworkSize, nowPlayingTrackInfo } from './now-playing-content';
 import { NowPlayingControls } from './now-playing-controls';
@@ -68,15 +70,15 @@ type NowPlayingViewProps = {
 export function NowPlayingView({ onArtworkSlotChange }: NowPlayingViewProps) {
   const insets = useSafeAreaInsets();
   const currentLecture = usePlayerStore(selectCurrentLecture);
-  // The detail record (topic, event) of the loaded lecture. The queue holds list summaries.
-  const { data: lecture } = useLectureQuery(currentLecture?.slug);
 
   return (
     <View className="flex-1" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
       <View className="w-full self-center" style={{ maxWidth: contentMaxWidth }}>
         <NowPlayingTopBar />
       </View>
-      {lecture ? <NowPlayingBody lecture={lecture} onArtworkSlotChange={onArtworkSlotChange} /> : null}
+      {currentLecture ? (
+        <NowPlayingBody queuedLecture={currentLecture} onArtworkSlotChange={onArtworkSlotChange} />
+      ) : null}
     </View>
   );
 }
@@ -88,12 +90,7 @@ type BodyArea = {
   height: number;
 };
 
-type NowPlayingBodyProps = {
-  lecture: Lecture;
-  onArtworkSlotChange?: (slot: ArtworkSlot) => void;
-};
-
-function NowPlayingBody({ lecture, onArtworkSlotChange }: NowPlayingBodyProps) {
+function LectureTrackInfo({ lecture }: { lecture: Lecture }) {
   const trackInfo = nowPlayingTrackInfo(lecture);
 
   let handleEventPress: (() => void) | undefined = undefined;
@@ -102,6 +99,45 @@ function NowPlayingBody({ lecture, onArtworkSlotChange }: NowPlayingBodyProps) {
     handleEventPress = () => {
       openEventFromNowPlaying(eventSlug);
     };
+  }
+
+  return (
+    <TrackInfo
+      title={lecture.title}
+      author={lecture.author}
+      venue={trackInfo.venue}
+      dateLabel={trackInfo.dateLabel}
+      topicLabel={trackInfo.topicLabel}
+      topicCategory={trackInfo.topicCategory}
+      eventTitle={trackInfo.eventTitle}
+      onEventPress={handleEventPress}
+    />
+  );
+}
+
+// The track info from the lecture's detail record (topic, event). Suspends while it loads.
+function DetailTrackInfo({ queuedLecture }: { queuedLecture: Lecture }) {
+  const { data: detail } = useLectureSuspenseQuery(queuedLecture.slug);
+
+  // The API no longer has this lecture: what the queue holds is still worth showing.
+  if (detail === null) {
+    return <LectureTrackInfo lecture={queuedLecture} />;
+  }
+  return <LectureTrackInfo lecture={detail} />;
+}
+
+type NowPlayingBodyProps = {
+  // The lecture as the queue holds it (a list summary). Enough for the layout, the seek bar and
+  // the controls, so they show at once; only the track info waits for the detail record.
+  queuedLecture: Lecture;
+  onArtworkSlotChange?: (slot: ArtworkSlot) => void;
+};
+
+function NowPlayingBody({ queuedLecture, onArtworkSlotChange }: NowPlayingBodyProps) {
+  // A failed detail load is no reason for an error card here: the queue's copy has the title,
+  // author and venue. A new lecture (resetKeys) tries the detail again.
+  function renderDetailError() {
+    return <LectureTrackInfo lecture={queuedLecture} />;
   }
 
   // The artwork's size depends on how much room the screen has, so two things are measured:
@@ -158,21 +194,18 @@ function NowPlayingBody({ lecture, onArtworkSlotChange }: NowPlayingBodyProps) {
 
         <View onLayout={handleBelowArtworkLayout}>
           <View style={{ marginTop: 20 }}>
-            <TrackInfo
-              title={lecture.title}
-              author={lecture.author}
-              venue={trackInfo.venue}
-              dateLabel={trackInfo.dateLabel}
-              topicLabel={trackInfo.topicLabel}
-              topicCategory={trackInfo.topicCategory}
-              eventTitle={trackInfo.eventTitle}
-              onEventPress={handleEventPress}
-            />
+            <QueryBoundary
+              loading={<TrackInfoSkeleton />}
+              renderError={renderDetailError}
+              resetKeys={[queuedLecture.slug]}
+            >
+              <DetailTrackInfo queuedLecture={queuedLecture} />
+            </QueryBoundary>
           </View>
           {/* Only the seek bar (or its error row) and the controls follow the player, so the rest
               doesn't re-render with the position. */}
           <View className="mt-[18px]">
-            <NowPlayingProgress dataDuration={lecture.duration} />
+            <NowPlayingProgress dataDuration={queuedLecture.duration} />
           </View>
           <View className="mt-[18px]">
             <NowPlayingControls />

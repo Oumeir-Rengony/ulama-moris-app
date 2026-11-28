@@ -33,7 +33,13 @@ import { RecentSearchList } from '@/components/Search/recent-search-list';
 import { SearchFieldButton } from '@/components/Search/search-field-button';
 import { SearchInput } from '@/components/Search/search-input';
 import { SearchResultRow } from '@/components/Search/search-result-row';
-import { EventDetailSkeleton, EventLecturesSkeleton, LoadingFooter, SkeletonRow } from '@/components/Skeleton';
+import {
+  EventDetailSkeleton,
+  EventLecturesSkeleton,
+  LoadingFooter,
+  SkeletonRow,
+  TrackInfoSkeleton,
+} from '@/components/Skeleton';
 import { TabBarItem } from '@/components/TabBar';
 import { Chip } from '@/components/ui/chip';
 import { Divider } from '@/components/ui/divider';
@@ -167,6 +173,7 @@ const everyComponent: { name: string; element: ReactElement }[] = [
   { name: 'SkeletonRow numbered', element: <SkeletonRow variant="numbered" /> },
   { name: 'EventDetailSkeleton', element: <EventDetailSkeleton /> },
   { name: 'EventLecturesSkeleton', element: <EventLecturesSkeleton /> },
+  { name: 'TrackInfoSkeleton', element: <TrackInfoSkeleton /> },
   { name: 'LoadingFooter', element: <LoadingFooter label="Loading more lectures" /> },
   { name: 'TrackInfo', element: <TrackInfo title="Title" author="Author" topicLabel="Topic" eventTitle="Event" /> },
   { name: 'PlayerControls', element: <PlayerControls state="playing" /> },
