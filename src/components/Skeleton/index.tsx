@@ -126,6 +126,40 @@ export function EventDetailSkeleton() {
   );
 }
 
+// Now Playing while the lecture's details load: the title, author, venue and date lines and the
+// two pills, each placeholder as tall as the line it stands in for (h2 26, body 22, bodySm 21,
+// pill 34), so the artwork above doesn't change size when the real text arrives.
+export function TrackInfoSkeleton() {
+  return (
+    <View accessible accessibilityLabel="Loading lecture details" accessibilityLiveRegion="polite">
+      {/* Two title lines: most lecture titles wrap to two at h2. */}
+      <View className="h-[26px] justify-center">
+        <View className={`h-[18px] w-[85%] rounded-full ${skeleton.bg}`} />
+      </View>
+      <View className="h-[26px] justify-center">
+        <View className={`h-[18px] w-[55%] rounded-full ${skeleton.bg}`} />
+      </View>
+      <View className="mt-1.5 h-[22px] justify-center">
+        <View className={`h-3.5 w-[45%] rounded-full ${skeleton.bg}`} />
+      </View>
+
+      <View className="mt-3 gap-1.5">
+        <View className="h-[21px] justify-center">
+          <View className={`h-3 w-[60%] rounded-full ${skeleton.bg}`} />
+        </View>
+        <View className="h-[21px] justify-center">
+          <View className={`h-3 w-[50%] rounded-full ${skeleton.bg}`} />
+        </View>
+      </View>
+
+      <View className="mt-3.5 flex-row gap-2">
+        <View className={`h-[34px] w-24 rounded-full ${skeleton.bg}`} />
+        <View className={`h-[34px] w-36 rounded-full ${skeleton.bg}`} />
+      </View>
+    </View>
+  );
+}
+
 // "Loading more lectures" / "Loading more events", under the last skeleton row.
 export function LoadingFooter({ label }: { label: string }) {
   return (

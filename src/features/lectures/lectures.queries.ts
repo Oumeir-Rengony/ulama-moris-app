@@ -1,4 +1,4 @@
-import { useQuery, useSuspenseInfiniteQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query';
 
 import type { LectureSeries } from './lecture.types';
 import { fetchLectureBySlug, fetchLecturePage, type LecturePage } from './lectures.api';
@@ -30,5 +30,14 @@ export function useLectureQuery(slug: string | undefined) {
     queryKey: ['lectures', 'detail', slug],
     queryFn: () => fetchLectureBySlug(slug ?? ''),
     enabled: slug !== undefined && slug !== '',
+  });
+}
+
+// The same detail record, for Now Playing. Suspends until it has loaded: render it inside a
+// QueryBoundary. Shares its cache entry with useLectureQuery.
+export function useLectureSuspenseQuery(slug: string) {
+  return useSuspenseQuery({
+    queryKey: ['lectures', 'detail', slug],
+    queryFn: () => fetchLectureBySlug(slug),
   });
 }

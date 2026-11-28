@@ -10,6 +10,7 @@ import {
   type MirroredStatus,
   type NowPlayingPresentation,
 } from '@/features/player/player.store';
+import { answerFetchWith, apiLecture } from '@/test-utils/fake-fetch';
 import { latestSource, queueOfThree } from '@/test-utils/fixtures';
 import { renderWithProviders } from '@/test-utils/render-with-providers';
 
@@ -64,6 +65,8 @@ const openPlayerLabel = /Open player/;
 
 beforeEach(() => {
   usePlayerStore.setState(initialPlayerState);
+  // Now Playing loads the lecture's detail record for its track info.
+  answerFetchWith(() => ({ status: 200, body: apiLecture() }));
   jest.clearAllMocks();
 });
 

@@ -5,6 +5,7 @@ import { Text } from 'react-native';
 import { PlayerShell } from '@/features/player/player-shell';
 import { initialPlayerState, usePlayerStore, type MirroredStatus } from '@/features/player/player.store';
 import { useTabBarHeight } from '@/features/player/tab-bar-height';
+import { answerFetchWith, apiLecture } from '@/test-utils/fake-fetch';
 import { latestSource, queueOfThree } from '@/test-utils/fixtures';
 import { renderWithProviders } from '@/test-utils/render-with-providers';
 
@@ -68,6 +69,8 @@ async function renderShell() {
 
 beforeEach(() => {
   usePlayerStore.setState(initialPlayerState);
+  // Now Playing loads the lecture's detail record for its track info.
+  answerFetchWith(() => ({ status: 200, body: apiLecture() }));
   jest.clearAllMocks();
 });
 
