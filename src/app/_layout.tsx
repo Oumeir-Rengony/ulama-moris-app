@@ -14,9 +14,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useColorScheme } from 'nativewind';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
-import { LaunchScreen } from '@/features/launch/launch-screen';
 import { OfflineGate } from '@/features/offline/offline-gate';
 import { PlayerShell } from '@/features/player/player-shell';
 import { PlayerStatusBridge } from '@/features/player/player-status-bridge';
@@ -49,12 +48,6 @@ export default function RootLayout() {
 
   const fontsAreSettled = fontsLoaded || fontError !== null;
 
-  // The branded launch screen covers the app on every cold start, then removes itself.
-  const [isLaunchScreenVisible, setIsLaunchScreenVisible] = useState(true);
-  const hideLaunchScreen = useCallback(() => {
-    setIsLaunchScreenVisible(false);
-  }, []);
-
   useEffect(() => {
     if (fontError) {
       console.error('Manrope failed to load. Falling back to system fonts.', fontError);
@@ -72,8 +65,13 @@ export default function RootLayout() {
     SystemUI.setBackgroundColorAsync(colors.bg);
   }, [colors.bg]);
 
-  // The native splash stays up until the launch screen has drawn its first frame (the launch
-  // screen hides it), so nothing shows before the fonts are ready.
+  // The native splash stays up until the fonts are ready, so no text is drawn in a fallback font.
+  useEffect(() => {
+    if (fontsAreSettled) {
+      SplashScreen.hide();
+    }
+  }, [fontsAreSettled]);
+
   if (!fontsAreSettled) {
     return null;
   }
@@ -100,8 +98,7 @@ export default function RootLayout() {
             <Stack.Screen name="player" options={{ animation: 'none' }} />
           </Stack>
         </PlayerShell>
-        {isLaunchScreenVisible && <LaunchScreen onFinished={hideLaunchScreen} />}
-        {/* Above everything, the launch screen included: with no connection the app is blocked. */}
+        {/* Above everything: with no connection the app is blocked. */}
         <OfflineGate />
       </ThemeProvider>
     </AppProviders>
