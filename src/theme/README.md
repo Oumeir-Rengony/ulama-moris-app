@@ -67,7 +67,7 @@ When a second component needs a component-only colour: do recipe 4 for a new rol
 
 ### 7. Add a theme beyond light/dark (high contrast, or an in-app switch)
 Check the current NativeWind docs for `vars()` before starting.
-1. `tailwind.config.js`: change `darkMode` to `'class'` (DESIGN-SYSTEM §14). Also update the flag in `src/app/+html.tsx`, which must match it.
+1. `tailwind.config.js`: change `darkMode` to `'class'` (DESIGN-SYSTEM §14). Also update the flag in `public/index.html`, which must match it.
 2. Give each extra theme a full set of every `--color-*` variable, applied at the root through NativeWind's `vars()`.
 3. Add a matching `xxxColors` object in `tokens.ts`, and branch `useThemeColors()` / `useThemeShadows()` on it.
 4. Extend `scripts/check-theme.js` so the new theme is checked for parity too.
