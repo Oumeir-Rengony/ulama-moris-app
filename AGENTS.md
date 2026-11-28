@@ -83,7 +83,7 @@ src/
 - `unstable_settings` uses `anchor` (SDK 58). `initialRouteName` is deprecated.
 - Every screen hides the native header and draws its own top bar, so every screen owns its top inset.
 - **Now Playing is a sheet, not a screen.** The mini player and Now Playing are one sheet, drawn by `PlayerShell` (`features/player/player-shell.tsx`, around the root stack in `src/app/_layout.tsx`) between the screens and the tab bar, so it stays on Search too. Whether it is open lives in the store (`nowPlayingPresentation`, `'open'` / `'closed'`), written only by `features/player/open-now-playing.ts`. `/player` stays in the root stack (`animation: 'none'`) only as the entry for deep links and reminder taps: it loads the linked lecture paused if nothing is loaded, opens Now Playing and steps out of the way. Nothing in the app navigates to it. Android back is handled by the sheet (`BackHandler` while open).
-- `src/app/+html.tsx` (web only) must render `headNodes` and `bodyNodes` from `useServerDocumentContext()`, or the page loads no JavaScript.
+- The web build is a single-page app (`"web": { "output": "single" }` in `app.json`; deployed to Vercel with `vercel.json`, which sends every path to the app). Its HTML page is `public/index.html`, not `+html.tsx` (Expo ignores that file in this mode). Keep the NativeWind dark-mode flag in it.
 - Docs: https://docs.expo.dev/router/introduction.md
 
 ## Design system
@@ -140,7 +140,7 @@ Not in the spec yet: signed-in user, bookmarks, language. Don't add stores or co
 
 ### Audio: expo-audio plays, Zustand remembers
 
-- `expo-audio` is the audio engine. Never add `expo-av` (deprecated) or use `Audio.Sound`. Exactly one player, created by `getPlayer()` in `features/player/audio-engine.ts` on first use (not when the file loads: the web build also renders on the server, where expo-audio's web player can't be created). That file also exports the commands: `playLecture`, `toggle`, `pause`, `resume`, `seek`, `skip`, `playNext`, `stopAndClear`.
+- `expo-audio` is the audio engine. Never add `expo-av` (deprecated) or use `Audio.Sound`. Exactly one player, created by `getPlayer()` in `features/player/audio-engine.ts` on first use (not when the file loads, so importing the engine never creates audio before it is needed). That file also exports the commands: `playLecture`, `toggle`, `pause`, `resume`, `seek`, `skip`, `playNext`, `stopAndClear`.
 - A saved resume point is applied once the new lecture has loaded (`finishPendingResumeIfReady`, called by the bridge). Seeking an item that hasn't loaded isn't safe on iOS.
 - Lock screen / notification: back and forward step 15 s through `seekBackwardIntervalSeconds` / `seekForwardIntervalSeconds` (expo-audio 58). No next/previous track.
 - A failed lecture (`failCurrentLecture`): paused, marked in `failedLectureSlug`, and its lock-screen card removed (its play could only fail again); the next load puts the card back. What counts as failed: an expo-audio `error`, except on web while `isLoaded` (the browser refusing an untapped `play()`: it just stays paused). A connection lost mid-lecture is not detected (iOS sends no error, just waits; no timer, on purpose).
