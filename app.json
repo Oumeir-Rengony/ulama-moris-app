@@ -55,7 +55,13 @@
       ],
       "expo-status-bar",
       "expo-web-browser",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#56613F"
+        }
+      ],
       [
         "expo-audio",
         {
