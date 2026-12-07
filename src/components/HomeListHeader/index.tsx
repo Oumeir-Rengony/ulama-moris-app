@@ -14,30 +14,20 @@ type HomeListHeaderProps = {
   continueListening?: ReactNode;
   // "81 lectures". Left out until the first page has arrived.
   lectureCountLabel?: string;
-  seriesLabels: string[];
-  selectedSeriesLabel: string;
-  // Called with the label of the chip that was pressed.
-  onSeriesPress?: (label: string) => void;
   onSearchPress?: () => void;
 };
 
-// Everything on Home above the lecture rows: the FlatList's ListHeaderComponent.
-// Spacing between sections, from the design: 24, 18, 24, 34, 8, then 14 before the rows.
-export function HomeListHeader({
-  continueListening,
-  lectureCountLabel,
-  seriesLabels,
-  selectedSeriesLabel,
-  onSeriesPress,
-  onSearchPress,
-}: HomeListHeaderProps) {
+// Everything on Home above the series chips: the list's header, which scrolls away.
+// Spacing between sections, from the design: 24, 18, 24, 34, then 8 before the chips
+// (HomeSeriesChips brings those 8).
+export function HomeListHeader({ continueListening, lectureCountLabel, onSearchPress }: HomeListHeaderProps) {
   let countTrailing = null;
   if (lectureCountLabel !== undefined) {
     countTrailing = <SectionHeaderCount label={lectureCountLabel} />;
   }
 
   return (
-    <View className="pb-3.5">
+    <View>
       <HomeHeader />
 
       <View className="mt-6 gap-1.5 px-gutter">
@@ -58,15 +48,29 @@ export function HomeListHeader({
       <View className="mt-[34px] px-gutter">
         <SectionHeader title="Latest lectures" trailing={countTrailing} />
       </View>
+    </View>
+  );
+}
 
-      <View className="mt-2 flex-row flex-wrap gap-2 px-gutter">
-        {seriesLabels.map((label) => {
-          function handlePress() {
-            onSeriesPress?.(label);
-          }
-          return <Chip key={label} label={label} selected={label === selectedSeriesLabel} onPress={handlePress} />;
-        })}
-      </View>
+type HomeSeriesChipsProps = {
+  seriesLabels: string[];
+  selectedSeriesLabel: string;
+  // Called with the label of the chip that was pressed.
+  onSeriesPress?: (label: string) => void;
+};
+
+// The series chips under the header. They stick to the top of the list once the header has
+// scrolled away, so they have their own background: the rows pass under them.
+// 8 above the chips and 14 below, before the rows, from the design.
+export function HomeSeriesChips({ seriesLabels, selectedSeriesLabel, onSeriesPress }: HomeSeriesChipsProps) {
+  return (
+    <View className="flex-row flex-wrap gap-2 bg-bg px-gutter pb-3.5 pt-2">
+      {seriesLabels.map((label) => {
+        function handlePress() {
+          onSeriesPress?.(label);
+        }
+        return <Chip key={label} label={label} selected={label === selectedSeriesLabel} onPress={handlePress} />;
+      })}
     </View>
   );
 }
