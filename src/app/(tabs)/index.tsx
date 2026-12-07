@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { HomeListHeader, HomeSeriesChips } from '@/components/HomeListHeader';
+import { HomeLecturesBar, HomeListHeader } from '@/components/HomeListHeader';
 import { LectureRow, type LectureRowState } from '@/components/LectureRow';
 import { LoadingFooter, SkeletonRow } from '@/components/Skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -133,7 +133,7 @@ type SeriesListPlacement = {
   // Tall enough that the chips can always be scrolled to the top, even in a short series. Without
   // it a short list would cap the offset, and the chips would move when switching to it.
   minContentHeight: number;
-  // The height of the header above the chips: the offset at which the chips stick.
+  // The height of the header above "Latest lectures": the offset at which it and the chips stick.
   onHeaderHeightChange: (height: number) => void;
 };
 
@@ -151,8 +151,8 @@ type HomeListProps = {
 };
 
 // One series' Home list as it looks in every state: the header (greeting, search, Continue
-// listening), which scrolls away, then the series chips, which stick to the top, then the lecture
-// rows, or `emptyList` when there are none.
+// listening), which scrolls away, then "Latest lectures" with the series chips, which stick to the
+// top, then the lecture rows, or `emptyList` when there are none.
 function HomeList({
   placement,
   lectures,
@@ -224,9 +224,10 @@ function HomeList({
   }
 
   // This list belongs to one series, so its own series is the selected chip.
-  function renderChips() {
+  function renderLecturesBar() {
     return (
-      <HomeSeriesChips
+      <HomeLecturesBar
+        lectureCountLabel={lectureCountLabel}
         seriesLabels={seriesLabels}
         selectedSeriesLabel={seriesLabelFor(series)}
         onSeriesPress={onSeriesPress}
@@ -258,12 +259,11 @@ function HomeList({
         <View onLayout={handleHeaderLayout}>
           <HomeListHeader
             continueListening={<ContinueListeningSection queue={lectures} />}
-            lectureCountLabel={lectureCountLabel}
             onSearchPress={handleSearchPress}
           />
         </View>
       }
-      renderSectionHeader={renderChips}
+      renderSectionHeader={renderLecturesBar}
       // Android's default is off.
       stickySectionHeadersEnabled
       renderSectionFooter={renderSectionFooter}

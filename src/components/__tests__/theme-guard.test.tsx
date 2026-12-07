@@ -14,7 +14,7 @@ import { EventRow } from '@/components/EventRow';
 import { EventsListHeader } from '@/components/EventsListHeader';
 import { HeroCard } from '@/components/HeroCard';
 import { HomeHeader } from '@/components/HomeHeader';
-import { HomeListHeader, HomeSeriesChips } from '@/components/HomeListHeader';
+import { HomeLecturesBar, HomeListHeader } from '@/components/HomeListHeader';
 import { LogoBadge } from '@/components/icons/logo-badge';
 import { Skip15Icon } from '@/components/icons/skip-15-icon';
 import { EventsTabIcon, HomeTabIcon } from '@/components/icons/tab-icons';
@@ -182,16 +182,13 @@ const everyComponent: { name: string; element: ReactElement }[] = [
   { name: 'HomeHeader', element: <HomeHeader /> },
   {
     name: 'HomeListHeader',
-    element: (
-      <HomeListHeader
-        continueListening={<ContinueListeningCard {...continueListening} />}
-        lectureCountLabel="81 lectures"
-      />
-    ),
+    element: <HomeListHeader continueListening={<ContinueListeningCard {...continueListening} />} />,
   },
   {
-    name: 'HomeSeriesChips',
-    element: <HomeSeriesChips seriesLabels={['Local', 'Guest']} selectedSeriesLabel="Local" />,
+    name: 'HomeLecturesBar',
+    element: (
+      <HomeLecturesBar lectureCountLabel="81 lectures" seriesLabels={['Local', 'Guest']} selectedSeriesLabel="Local" />
+    ),
   },
   { name: 'EventsListHeader', element: <EventsListHeader eventCountLabel="11 events" latestEvent={latestEvent} /> },
   {

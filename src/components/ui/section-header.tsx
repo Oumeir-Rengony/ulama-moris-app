@@ -9,11 +9,13 @@ type SectionHeaderProps = {
   size?: 'section' | 'small';
   // A <SectionHeaderCount> or <SectionHeaderAction>.
   trailing?: ReactNode;
+  // A cap on text scaling, for a header that can't grow (Home's sticky one).
+  maxFontSizeMultiplier?: number;
 };
 
 // The space above a header differs per screen (34 on Home and Events, 30 on Event detail),
 // so the screen sets it, not this component.
-export function SectionHeader({ title, size = 'section', trailing }: SectionHeaderProps) {
+export function SectionHeader({ title, size = 'section', trailing, maxFontSizeMultiplier }: SectionHeaderProps) {
   let titleVariant: 'section' | 'headingSm' = 'section';
   if (size === 'small') {
     titleVariant = 'headingSm';
@@ -21,7 +23,12 @@ export function SectionHeader({ title, size = 'section', trailing }: SectionHead
 
   return (
     <View className="flex-row items-baseline justify-between gap-3">
-      <Text variant={titleVariant} accessibilityRole="header" className="shrink">
+      <Text
+        variant={titleVariant}
+        accessibilityRole="header"
+        maxFontSizeMultiplier={maxFontSizeMultiplier}
+        className="shrink"
+      >
         {title}
       </Text>
       {trailing}
@@ -29,10 +36,16 @@ export function SectionHeader({ title, size = 'section', trailing }: SectionHead
   );
 }
 
+type SectionHeaderCountProps = {
+  label: string;
+  // A cap on text scaling, for a header that can't grow (Home's sticky one).
+  maxFontSizeMultiplier?: number;
+};
+
 // "81 lectures", "4".
-export function SectionHeaderCount({ label }: { label: string }) {
+export function SectionHeaderCount({ label, maxFontSizeMultiplier }: SectionHeaderCountProps) {
   return (
-    <Text variant="meta" className="text-fg-muted">
+    <Text variant="meta" maxFontSizeMultiplier={maxFontSizeMultiplier} className="text-fg-muted">
       {label}
     </Text>
   );

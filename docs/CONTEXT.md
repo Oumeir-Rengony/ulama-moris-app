@@ -71,7 +71,7 @@ fail or not checked.
 
 | Route | What |
 |---|---|
-| `(tabs)/index.tsx` | Home: Continue listening, the series chips (Local selected at first; every request sends a series), that series' latest lectures with infinite scroll. The chips stick to the top once the header has scrolled away. Each series opened gets its own list, which stays mounted (hidden) so it keeps its rows and its place; a chip tap never moves the chips (`pickSeriesSwitchOffset`) |
+| `(tabs)/index.tsx` | Home: Continue listening, the series chips (Local selected at first; every request sends a series), that series' latest lectures with infinite scroll. "Latest lectures" with its count and the chips stick to the top once the header has scrolled away (their text capped at 1.3×). Each series opened gets its own list, which stays mounted (hidden) so it keeps its rows and its place; a chip tap never moves the chips (`pickSeriesSwitchOffset`) |
 | `(tabs)/events/index.tsx`, `events/[slug].tsx` | Events list (year sections, paging) and Event detail |
 | `search.tsx` | Root-stack screen over the tabs, so it covers the player too. Accent-insensitive title match |
 | `player.tsx` | **Deep links and reminder taps only** (`/player?slug=…`). With nothing loaded, loads the lecture paused; then opens the Now Playing panel and steps out of the way. Nothing in the app navigates here: Now Playing is a panel in `PlayerShell` |
