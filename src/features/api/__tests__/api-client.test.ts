@@ -1,5 +1,11 @@
-import { ApiError, getJson, isNotFound, nullToUndefined } from '@/features/api/api-client';
-import { answerFetchWith, fetchedPaths, testApiBaseUrl } from '@/test-utils/fake-fetch';
+import { ApiError, getJson, isNotFound, NetworkError, nullToUndefined } from '@/features/api/api-client';
+import {
+  answerFetchWith,
+  failFetchWithNoConnection,
+  failFetchWithNoConnectionInBrowser,
+  fetchedPaths,
+  testApiBaseUrl,
+} from '@/test-utils/fake-fetch';
 
 describe('getJson', () => {
   it('asks the base URL for the path and returns the JSON body', async () => {
@@ -37,6 +43,24 @@ describe('getJson', () => {
     await expect(getJson('/lectures')).rejects.toMatchObject({ status: 502, message: 'API 502: Request failed with status 502' });
   });
 
+  it('throws a NetworkError when Expo’s fetch fails with no connection (a plain Error)', async () => {
+    failFetchWithNoConnection();
+
+    const request = getJson('/lectures');
+
+    await expect(request).rejects.toBeInstanceOf(NetworkError);
+    await expect(request).rejects.toThrow('Network error: fetch failed: Unable to resolve host');
+  });
+
+  it('throws a NetworkError when the browser’s fetch fails with no connection (a TypeError)', async () => {
+    failFetchWithNoConnectionInBrowser();
+
+    const request = getJson('/lectures');
+
+    await expect(request).rejects.toBeInstanceOf(NetworkError);
+    await expect(request).rejects.toThrow('Network error: Failed to fetch');
+  });
+
   it('explains how to fix a missing base URL', async () => {
     answerFetchWith(() => ({ status: 200, body: {} }));
     delete process.env.EXPO_PUBLIC_API_URL;
@@ -49,7 +73,7 @@ describe('isNotFound', () => {
   it('is true only for the API’s 404', () => {
     expect(isNotFound(new ApiError(404, 'Lecture not found'))).toBe(true);
     expect(isNotFound(new ApiError(500, 'Failed'))).toBe(false);
-    expect(isNotFound(new TypeError('Network request failed'))).toBe(false);
+    expect(isNotFound(new NetworkError(new Error('fetch failed')))).toBe(false);
   });
 });
 

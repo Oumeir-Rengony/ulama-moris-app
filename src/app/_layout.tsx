@@ -8,7 +8,7 @@ import {
   Manrope_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/manrope';
-import { Stack, ThemeProvider } from 'expo-router';
+import { Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import { NavigationBar } from 'expo-navigation-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -16,6 +16,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useColorScheme } from 'nativewind';
 import { useEffect } from 'react';
 
+import { AppErrorScreen } from '@/components/AppErrorScreen';
 import { OfflineGate } from '@/features/offline/offline-gate';
 import { PlayerShell } from '@/features/player/player-shell';
 import { PlayerStatusBridge } from '@/features/player/player-status-bridge';
@@ -31,6 +32,12 @@ SplashScreen.preventAutoHideAsync();
 export const unstable_settings = {
   anchor: '(tabs)',
 };
+
+// An error no screen handles shows this instead of closing the app (a release build has no
+// other catch: an uncaught render error ends the process).
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return <AppErrorScreen onRetryPress={retry} />;
+}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
