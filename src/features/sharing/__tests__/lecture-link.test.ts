@@ -28,6 +28,11 @@ describe('appPathForWebsiteLink', () => {
     expect(appPathForWebsiteLink('/audio/patience')).toBe('/player?slug=patience');
   });
 
+  it("accepts the app's own scheme and development links", () => {
+    expect(appPathForWebsiteLink('ulamamoris:///audio/patience')).toBe('/player?slug=patience');
+    expect(appPathForWebsiteLink('exp://127.0.0.1:8081/--/audio/patience')).toBe('/player?slug=patience');
+  });
+
   it('ignores a query string or a trailing fragment', () => {
     expect(appPathForWebsiteLink('https://www.ulama-moris.org/audio/patience?utm=wa#top')).toBe('/player?slug=patience');
   });
@@ -35,7 +40,6 @@ describe('appPathForWebsiteLink', () => {
   it('leaves other links alone', () => {
     expect(appPathForWebsiteLink('https://www.ulama-moris.org/events/sahaba')).toBeNull();
     expect(appPathForWebsiteLink('https://www.ulama-moris.org/audio/')).toBeNull();
-    expect(appPathForWebsiteLink('https://example.com/audio/patience')).toBeNull();
     expect(appPathForWebsiteLink('ulamamoris:///player?slug=patience')).toBeNull();
     expect(appPathForWebsiteLink('/player?slug=patience')).toBeNull();
     expect(appPathForWebsiteLink('https://www.ulama-moris.org/audio/%ZZ')).toBeNull();

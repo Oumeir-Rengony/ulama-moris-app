@@ -20,8 +20,12 @@ export function lectureShareText(lecture: Lecture): string {
   return `${lecture.title} by ${lecture.author}`;
 }
 
-// An opened website link (https://www.ulama-moris.org/audio/<slug>) becomes the app's deep-link
-// entry, /player?slug=<slug>. Returns null for any other link, which the app then routes as it is.
+// An opened lecture link becomes the app's deep-link entry, /player?slug=<slug>. Returns null for
+// any other link, which the app then routes as it is.
+//
+// Only the path is checked, not the host: the phone hands the app only links it may open. They
+// come as https://www.ulama-moris.org/audio/<slug> (a tapped website link), as
+// ulamamoris:///audio/<slug>, or in development as exp://<computer>/--/audio/<slug>.
 export function appPathForWebsiteLink(link: string): string | null {
   let url: URL;
   try {
@@ -31,15 +35,18 @@ export function appPathForWebsiteLink(link: string): string | null {
     return null;
   }
 
-  const isWebsiteHost = url.hostname === 'www.ulama-moris.org' || url.hostname === 'ulama-moris.org';
-  if (!isWebsiteHost) {
-    return null;
+  let pathname = url.pathname;
+  // Development links put the app's own path after "/--".
+  const developmentPrefix = '/--';
+  if (pathname.startsWith(`${developmentPrefix}/`)) {
+    pathname = pathname.slice(developmentPrefix.length);
   }
-  if (!url.pathname.startsWith(LECTURE_PATH_PREFIX)) {
+
+  if (!pathname.startsWith(LECTURE_PATH_PREFIX)) {
     return null;
   }
 
-  const encodedSlug = url.pathname.slice(LECTURE_PATH_PREFIX.length);
+  const encodedSlug = pathname.slice(LECTURE_PATH_PREFIX.length);
   const hasSingleSegment = encodedSlug !== '' && !encodedSlug.includes('/');
   if (!hasSingleSegment) {
     return null;
