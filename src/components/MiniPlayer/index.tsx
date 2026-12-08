@@ -30,6 +30,10 @@ type MiniPlayerProps = {
   // 'filled' draws the bar's own background, outline and shadow. 'transparent' leaves them to the
   // player surface, whose background view grows into Now Playing.
   background?: 'filled' | 'transparent';
+  // False: nothing in the bar takes a touch, play/pause included (the player surface, while Now
+  // Playing covers the bar). The surrounding view's pointerEvents="none" isn't enough on web: there
+  // it reaches only its direct children, and this row's own "box-none" turns touches back on.
+  acceptsTouches?: boolean;
 };
 
 const activateActionName = 'activate';
@@ -52,6 +56,7 @@ export function MiniPlayer({
   onDismiss,
   thumbnail,
   background = 'filled',
+  acceptsTouches = true,
 }: MiniPlayerProps) {
   let openPlayerLabel = `Open player: ${title}`;
   if (author) {
@@ -140,9 +145,14 @@ export function MiniPlayer({
     backgroundStyle = { boxShadow: shadows.miniPlayer };
   }
 
+  let rowPointerEvents: 'box-none' | 'none' = 'box-none';
+  if (!acceptsTouches) {
+    rowPointerEvents = 'none';
+  }
+
   return (
     <View
-      pointerEvents="box-none"
+      pointerEvents={rowPointerEvents}
       className={`flex-row items-center gap-1 overflow-hidden rounded-mini pb-2.5 pl-2 pr-2 pt-2 ${backgroundClass}`}
       style={backgroundStyle}
     >
