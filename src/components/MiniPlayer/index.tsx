@@ -1,7 +1,10 @@
+import X from 'lucide-react-native/icons/x';
 import { useColorScheme } from 'nativewind';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, View, type AccessibilityActionEvent } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 import { PlayPauseButton } from '@/components/ui/play-pause-button';
 import { Text } from '@/components/ui/text';
 import { useThemeColors, useThemeShadows, type SemanticColor } from '@/theme/tokens';
@@ -22,7 +25,8 @@ type MiniPlayerProps = {
   // the player surface's: it puts a tap area under the bar (see below).
   onOpenPress?: () => void;
   onTogglePress?: () => void;
-  // The screen-reader way to stop playback and close the bar (others swipe it down).
+  // The close button after play/pause: stops playback and closes the bar. Swiping the bar down
+  // does the same, but not everyone knows the swipe, so the button shows it.
   onDismiss?: () => void;
   // The 44 px square on the left. The player surface passes an empty space of that size and
   // draws the cover over it (the cover morphs into Now Playing's artwork). Leave out for no thumb.
@@ -37,12 +41,11 @@ type MiniPlayerProps = {
 };
 
 const activateActionName = 'activate';
-const dismissActionName = 'dismiss';
 
 // The bar above the tab bar on every tab screen. Charcoal in light, forest with a hairline outline
 // in dark (miniPlayer tokens).
 //
-// Touches: only play/pause takes them. Everything else (the thumbnail and the text) lets them
+// Touches: only play/pause and close take them. Everything else (the thumbnail and the text) lets them
 // through to whatever the player surface draws underneath, its tap area. That tap is a Gesture
 // Handler tap, not a Pressable, so it never fights the drag that grows the bar into Now Playing,
 // and a press on play/pause never reaches it.
@@ -77,10 +80,6 @@ export function MiniPlayer({
     const actionName = event.nativeEvent.actionName;
     if (actionName === activateActionName && onOpenPress) {
       onOpenPress();
-      return;
-    }
-    if (actionName === dismissActionName && onDismiss) {
-      onDismiss();
     }
   }
 
@@ -161,10 +160,7 @@ export function MiniPlayer({
         accessible
         accessibilityRole="button"
         accessibilityLabel={openPlayerLabel}
-        accessibilityActions={[
-          { name: activateActionName },
-          { name: dismissActionName, label: 'Stop and close player' },
-        ]}
+        accessibilityActions={[{ name: activateActionName }]}
         onAccessibilityAction={handleAccessibilityAction}
         pointerEvents="none"
         className="min-h-touch flex-1 justify-center gap-0.5 pl-2"
@@ -182,6 +178,9 @@ export function MiniPlayer({
         {secondLine}
       </View>
       {toggleControl}
+      <IconButton tone="ghost" accessibilityLabel="Stop and close player" onPress={onDismiss}>
+        <Icon icon={X} size={20} color={iconColor} />
+      </IconButton>
       {progressLine}
     </View>
   );

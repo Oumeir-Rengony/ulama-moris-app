@@ -152,13 +152,11 @@ describe('MiniPlayerBar', () => {
     expect(screen.getByLabelText('Loading')).toBeOnTheScreen();
   });
 
-  it('the screen-reader dismiss action stops the session', async () => {
+  it('the close button stops the session', async () => {
     loadFirst();
     await renderBar();
 
-    await fireEvent(screen.getByRole('button', { name: openLabel }), 'accessibilityAction', {
-      nativeEvent: { actionName: 'dismiss' },
-    });
+    await fireEvent.press(screen.getByRole('button', { name: 'Stop and close player' }));
 
     expect(entryPoint.dismissMiniPlayer).toHaveBeenCalledTimes(1);
   });

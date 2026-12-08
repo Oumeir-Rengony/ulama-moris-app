@@ -143,7 +143,7 @@ export function handleSheetSettled(restingSize: SheetRestingSize): void {
   state.setNowPlayingPresentation('open');
 }
 
-// The bar was swiped down below the screen: stop and close, like the screen-reader action.
+// The bar was swiped down below the screen: stop and close, like the bar's close button.
 // A drag from Now Playing can't take the sheet below the bar (the sheet turns pan-down-to-close
 // off while it is open). If the sheet gets there anyway while Now Playing is open, nothing on Now
 // Playing stops playback, so that only closes Now Playing (the sheet comes back to the bar).
@@ -156,7 +156,7 @@ function handleSheetDraggedAway(): void {
   dismissMiniPlayer();
 }
 
-// The bar's swipe down and its screen-reader action "Stop and close player". Stops and clears the
+// The bar's swipe down and its close button "Stop and close player". Stops and clears the
 // session; the bar goes with it. Only while Now Playing is closed and the bar is showing, so
 // nothing on Now Playing can ever reach this.
 export function dismissMiniPlayer(): void {

@@ -80,20 +80,19 @@ describe('MiniPlayer', () => {
     expect(screen.getByRole('button', { name: openLabel })).toHaveProp('pointerEvents', 'none');
   });
 
-  it('offers "Stop and close player" to screen readers, which calls onDismiss', async () => {
+  it('has a close button after play/pause, which calls onDismiss', async () => {
     const handleDismiss = jest.fn();
     await renderWithProviders(
       <MiniPlayer title={title} author={author} playState="paused" progressLine={progressLine} onDismiss={handleDismiss} />,
     );
 
-    const openButton = screen.getByRole('button', { name: openLabel });
-    expect(openButton).toHaveProp('accessibilityActions', [
-      { name: 'activate' },
-      { name: 'dismiss', label: 'Stop and close player' },
-    ]);
-
-    await fireEvent(openButton, 'accessibilityAction', { nativeEvent: { actionName: 'dismiss' } });
+    await fireEvent.press(screen.getByRole('button', { name: 'Stop and close player' }));
     expect(handleDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the close button while the audio loads', async () => {
+    await renderWithProviders(<MiniPlayer title={title} author={author} playState="loading" progressLine={progressLine} />);
+    expect(screen.getByRole('button', { name: 'Stop and close player' })).toBeOnTheScreen();
   });
 
   describe('when the lecture did not load', () => {
@@ -117,6 +116,24 @@ describe('MiniPlayer', () => {
       expect(playButton).toBeDisabled();
       await fireEvent.press(playButton);
       expect(handleToggle).not.toHaveBeenCalled();
+    });
+
+    it('can still be closed', async () => {
+      const handleDismiss = jest.fn();
+      await renderWithProviders(
+        <MiniPlayer
+          title={title}
+          author={author}
+          playState="failed"
+          progressLine={progressLine}
+          onDismiss={handleDismiss}
+        />,
+      );
+
+      const closeButton = screen.getByRole('button', { name: 'Stop and close player' });
+      expect(closeButton).toBeEnabled();
+      await fireEvent.press(closeButton);
+      expect(handleDismiss).toHaveBeenCalledTimes(1);
     });
 
     it('can still be opened', async () => {

@@ -47,7 +47,7 @@ fail or not checked.
 - [ ] Unplugging headphones pauses, and the UI shows it.
 - [ ] A pause from the lock screen shows in the app when it's reopened.
 - [ ] Moving between screens doesn't stop playback.
-- [ ] Stopping (swiping the bar down, or its screen-reader "Stop and close player" action) clears the notification and the lock-screen card.
+- [ ] Stopping (swiping the bar down, or its close button) clears the notification and the lock-screen card.
 
 **Now Playing on real devices:**
 - [ ] Android back on Now Playing closes it and never leaves the app.
@@ -110,7 +110,7 @@ What was built, where it differs from the original design spec:
   - No-results copy is "Try another lecture title." / "Try another event title.".
   - **Popular topics is removed** from both scopes.
   - Recent searches are real: `recent-searches.store.ts`, persisted, the last 5 per scope, newest first, a repeat (any capitalisation) moved to the top. A query is saved only when the user commits to it: the keyboard's Search key, or opening one of its results. Search starts empty ("Your searches will appear here."). ✕ removes one; "Clear all" (shown only when there is something to clear) empties the scope.
-- **Now Playing:** one sheet with the mini player: tap or drag the bar and it grows into Now Playing; drag Now Playing down and it shrinks back into the bar. The bar has play/pause only and no gesture to stop playback (screen-reader action only). A Search result closes Search first. See "Now Playing and the mini player".
+- **Now Playing:** one sheet with the mini player: tap or drag the bar and it grows into Now Playing; drag Now Playing down and it shrinks back into the bar. The bar has play/pause and a close button (X) that stops playback; swiping it down does the same. A Search result closes Search first. See "Now Playing and the mini player".
 
 ## Where code lives
 
@@ -186,7 +186,7 @@ It never depends on `isPlaying`.
 | Drag the bar up | The card follows the finger; let go, it snaps to the nearer size (a flick up opens) |
 | Drag the bar down | Nothing: the bar can't go below its place |
 | Play/pause on the bar | Plays or pauses; never opens Now Playing |
-| Stop playback and close the bar | Swipe the bar down; screen readers: the action "Stop and close player" |
+| Stop playback and close the bar | The bar's close button (X, "Stop and close player"), or swipe the bar down |
 | Drag Now Playing down | It shrinks back into the bar under the finger; let go, it snaps to the nearer size (a flick down closes). Playback continues |
 | Chevron / Android back | Now Playing shrinks back into the bar. Playback continues |
 | Event pill on Now Playing | Now Playing shrinks into the bar while the event opens in the Events tab |
@@ -197,7 +197,7 @@ It never depends on `isPlaying`.
 | Tab bar | Drawn over the sheet, slides down as Now Playing opens. Another tab returns to its last screen; the selected tab again returns to its first screen |
 
 The bar never introduces a lecture: rows and results always open Now Playing. The bar has
-play/pause only; back / forward 15 are on Now Playing and the lock screen.
+play/pause and close only; back / forward 15 are on Now Playing and the lock screen.
 
 ## The website API
 

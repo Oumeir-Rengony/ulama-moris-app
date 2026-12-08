@@ -10,7 +10,7 @@ the bug that started this is
 
 1. **Nothing started on Now Playing stops playback.** A drag, flick or tap that starts on Now
    Playing ends at the full player or the bar, and the lecture keeps playing.
-2. **Only the bar (its swipe down, or the screen-reader action) stops playback.**
+2. **Only the bar (its swipe down, or its close button) stops playback.**
 3. **The sheet always comes to rest at an end:** gone, the bar, or the full player. Never stuck
    half-way.
 4. **The store agrees with what is on screen** once the sheet has stopped (see "Reading the
@@ -94,7 +94,7 @@ After the sheet stops, run `axe describe-ui` and look for these labels:
 | On screen | Labels present |
 |---|---|
 | Now Playing open | `Minimise player`, `Back 15 seconds`, `Forward 15 seconds` |
-| The bar | `Open player: <title>, <author>` (with the action `Stop and close player`), and `Play` or `Pause` |
+| The bar | `Open player: <title>, <author>`, `Play` or `Pause`, and `Stop and close player` |
 | Gone | Neither of the above |
 
 To see whether the lecture is playing, look for `Pause` (playing) or `Play` (paused) on the bar or
