@@ -8,7 +8,10 @@
     "scheme": "ulamamoris",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.oumexpo.ulamamorisapp"
+      "bundleIdentifier": "com.oumexpo.ulamamorisapp",
+      "associatedDomains": [
+        "applinks:www.ulama-moris.org"
+      ]
     },
     "android": {
       "adaptiveIcon": {
@@ -22,7 +25,24 @@
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ],
-      "package": "com.oumexpo.ulamamorisapp"
+      "package": "com.oumexpo.ulamamorisapp",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "www.ulama-moris.org",
+              "pathPrefix": "/audio/"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "web": {
       "output": "single",

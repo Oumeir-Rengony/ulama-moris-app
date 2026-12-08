@@ -1,4 +1,5 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import Share from 'lucide-react-native/icons/share';
 import { useEffect, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +13,7 @@ import { Text } from '@/components/ui/text';
 import { QueryBoundary } from '@/features/api/query-boundary';
 import type { Lecture } from '@/features/lectures/lecture.types';
 import { useLectureSuspenseQuery } from '@/features/lectures/lectures.queries';
+import { canShareLinks, shareLecture } from '@/features/sharing/share-lecture';
 
 import { fitArtworkSize, nowPlayingTrackInfo } from './now-playing-content';
 import { NowPlayingControls } from './now-playing-controls';
@@ -26,6 +28,29 @@ const sideGutters = 48;
 const artworkTopMargin = 10;
 // Open ground left below the controls when the artwork has to shrink.
 const spaceBelowControls = 16;
+
+function ShareLectureButton() {
+  const lecture = usePlayerStore(selectCurrentLecture);
+  if (lecture === null || !canShareLinks()) {
+    return null;
+  }
+
+  function handleSharePress() {
+    if (lecture === null) {
+      return;
+    }
+    // Share.share rejects only when the share sheet can't open; there is nothing to retry then.
+    shareLecture(lecture).catch((error: unknown) => {
+      console.warn('Sharing the lecture failed', error);
+    });
+  }
+
+  return (
+    <IconButton accessibilityLabel="Share lecture" tone="ghost" onPress={handleSharePress}>
+      <Icon icon={Share} size={22} />
+    </IconButton>
+  );
+}
 
 function NowPlayingTopBar() {
   const sourceLabel = usePlayerStore(selectSourceLabel);
@@ -47,6 +72,7 @@ function NowPlayingTopBar() {
           </Text>
         </View>
       }
+      right={<ShareLectureButton />}
     />
   );
 }
