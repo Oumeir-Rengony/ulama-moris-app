@@ -101,6 +101,7 @@ export function MiniPlayerBar({ onHeightChange, onThumbnailSlotChange }: MiniPla
         onDismiss={dismissMiniPlayer}
         thumbnail={thumbnailSlot}
         background="transparent"
+        acceptsTouches={isVisible}
       />
     </View>
   );
