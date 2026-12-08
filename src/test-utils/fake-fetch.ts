@@ -42,13 +42,24 @@ export function answerFetchWith(api: FakeApi): void {
   }) as typeof fetch;
 }
 
-// Every fetch fails the way it does with no connection: fetch itself throws.
+// Every fetch fails the way it does with no connection on a phone: Expo's fetch (the global fetch
+// on iOS and Android) throws a plain Error, not a TypeError.
 export function failFetchWithNoConnection(): void {
   requestedPaths = [];
   process.env.EXPO_PUBLIC_API_URL = testApiBaseUrl;
 
   global.fetch = jest.fn(async () => {
-    throw new TypeError('Network request failed');
+    throw new Error('fetch failed: Unable to resolve host "api.test": No address associated with hostname');
+  }) as typeof fetch;
+}
+
+// Every fetch fails the way it does with no connection in a browser: fetch throws a TypeError.
+export function failFetchWithNoConnectionInBrowser(): void {
+  requestedPaths = [];
+  process.env.EXPO_PUBLIC_API_URL = testApiBaseUrl;
+
+  global.fetch = jest.fn(async () => {
+    throw new TypeError('Failed to fetch');
   }) as typeof fetch;
 }
 

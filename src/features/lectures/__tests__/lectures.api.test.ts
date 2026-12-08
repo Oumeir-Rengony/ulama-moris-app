@@ -1,4 +1,4 @@
-import { ApiError } from '@/features/api/api-client';
+import { ApiError, NetworkError } from '@/features/api/api-client';
 import { fetchLectureBySlug, fetchLecturePage, joinLecturePages, type LecturePage } from '@/features/lectures/lectures.api';
 import type { Lecture } from '@/features/lectures/lecture.types';
 import { fullLecture } from '@/test-utils/fixtures';
@@ -83,7 +83,7 @@ describe('fetchLecturePage', () => {
   it('lets a failed connection fail the request', async () => {
     failFetchWithNoConnection();
 
-    await expect(fetchLecturePage({ page: 1, series: 'local' })).rejects.toThrow('Network request failed');
+    await expect(fetchLecturePage({ page: 1, series: 'local' })).rejects.toBeInstanceOf(NetworkError);
   });
 });
 

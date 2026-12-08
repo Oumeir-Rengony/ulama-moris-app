@@ -5,6 +5,7 @@ import MapPin from 'lucide-react-native/icons/map-pin';
 import { colorScheme } from 'nativewind';
 import type { ReactElement } from 'react';
 
+import { AppErrorScreen } from '@/components/AppErrorScreen';
 import { Rosette } from '@/components/artwork/rosette';
 import { ContinueListeningCard } from '@/components/ContinueListeningCard';
 import { DateTile } from '@/components/DateTile';
@@ -107,6 +108,7 @@ const everyComponent: { name: string; element: ReactElement }[] = [
   { name: 'Spinner on primary', element: <Spinner color="primaryFg" /> },
   { name: 'TryAgainButton primary', element: <TryAgainButton variant="primary" isRetrying={false} /> },
   { name: 'AudioErrorRow', element: <AudioErrorRow message="Check your connection." /> },
+  { name: 'AppErrorScreen', element: <AppErrorScreen /> },
   { name: 'OfflineSheet', element: <OfflineSheet status="checking" seriesLabels={['Local', 'Guest']} /> },
   { name: 'TryAgainButton onDanger retrying', element: <TryAgainButton variant="onDanger" isRetrying /> },
   {

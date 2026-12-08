@@ -72,9 +72,9 @@ function isCaughtLoadError(args: unknown[]): boolean {
     return false;
   }
   // Required here, not imported at the top, so no app code loads before the mocks above.
-  const { ApiError } = require('./src/features/api/api-client');
+  const { ApiError, NetworkError } = require('./src/features/api/api-client');
   const error = args[1];
-  return error instanceof ApiError || error instanceof TypeError;
+  return error instanceof ApiError || error instanceof NetworkError;
 }
 
 let consoleErrorSpy: jest.SpyInstance;

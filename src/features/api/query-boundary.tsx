@@ -3,13 +3,13 @@ import { Suspense, type ReactNode } from 'react';
 import { LogBox } from 'react-native';
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 
-import { ApiError } from '@/features/api/api-client';
+import { ApiError, NetworkError } from '@/features/api/api-client';
 
 // React Native reports every error a boundary catches to LogBox, which in development covers
 // the screen with a "Render Error" for a failed load that the screen already shows as its error
-// card. These two are load failures: no connection (fetch's TypeError) and an
-// API error status (ApiError's "API <status>:" message). Other errors still show.
-LogBox.ignoreLogs([/^Network request failed/, /^API \d+: /]);
+// card. These two are load failures: no connection (NetworkError's "Network error:" message) and
+// an API error status (ApiError's "API <status>:" message). Other errors still show.
+LogBox.ignoreLogs([/^Network error: /, /^API \d+: /]);
 
 type QueryBoundaryProps = {
   // Shown while a suspense query inside hasn't loaded yet (the screen's skeleton).
@@ -22,9 +22,9 @@ type QueryBoundaryProps = {
 };
 
 // A failed request: the API answered with an error (ApiError), or there was no answer at all
-// (fetch throws a TypeError for no connection or a server that's down).
+// (NetworkError: no connection, or a server that's down).
 function isLoadError(error: unknown): boolean {
-  return error instanceof ApiError || error instanceof TypeError;
+  return error instanceof ApiError || error instanceof NetworkError;
 }
 
 // Wraps the part of a screen that reads a suspense query (useSuspenseQuery,
