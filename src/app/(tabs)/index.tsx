@@ -169,6 +169,10 @@ function HomeList({
   // Read once here and passed to the rows, rather than each row subscribing to the store.
   const activeLectureSlug = usePlayerStore(selectActiveLectureSlug);
   const isPlaying = usePlayerStore((state) => state.isPlaying);
+  // Where the list starts, read once when it is created. Given to the native scroll view as its
+  // starting offset: on Android, a scrollTo on a list that has just been created arrives after
+  // its first frame, which showed the top of Home for an instant on a series' first switch.
+  const [offsetWhenCreated] = useState(readScrollOffset);
 
   // When the list appears (mounted, or shown again after another series), put it at the offset
   // HomeScreen chose, so the chips stay where they were. A layout effect, so it happens before
@@ -249,6 +253,7 @@ function HomeList({
   return (
     <SectionList
       ref={listRef}
+      contentOffset={{ x: 0, y: offsetWhenCreated }}
       sections={sections}
       renderItem={renderLectureRow}
       // The rows' look depends on the player, which isn't part of `sections`.
