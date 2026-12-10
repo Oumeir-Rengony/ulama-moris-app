@@ -391,7 +391,7 @@ Every interactive element in the app is listed below. Build these and only these
 | Events | Search button, Latest event card, event rows |
 | Event detail | Back, share, lecture row play buttons |
 | Now Playing | Close (chevron), event link pill, progress slider, back 15, play/pause, forward 15 |
-| Search | Back, input, mic / clear, recent searches (run, remove, clear all), popular topic chips, result rows |
+| Search | Back, input, clear, recent searches (run, remove, clear all), popular topic chips, result rows |
 | Mini player + tabs | Open player (text area), play/pause, Home tab, Events tab |
 
 ## 16. Open decisions

@@ -1,4 +1,3 @@
-import Mic from 'lucide-react-native/icons/mic';
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
 import { useColorScheme } from 'nativewind';
@@ -18,10 +17,9 @@ type SearchInputProps = {
   // newer than `value`: a fast Search press can arrive before the last letter has re-rendered.
   onSubmit?: (text: string) => void;
   onClearPress?: () => void;
-  onMicPress?: () => void;
 };
 
-// The Search screen's input pill. Controlled by its props. Trailing button: mic while empty (visual only), clear ✕ once there is text.
+// The Search screen's input pill. Controlled by its props. Trailing button: clear ✕ once there is text, nothing while empty.
 export function SearchInput({
   value,
   placeholder,
@@ -29,7 +27,6 @@ export function SearchInput({
   onChangeText,
   onSubmit,
   onClearPress,
-  onMicPress,
 }: SearchInputProps) {
   const colors = useThemeColors();
   const { colorScheme } = useColorScheme();
@@ -60,7 +57,7 @@ export function SearchInput({
         autoCorrect={false}
         className="min-h-12 flex-1 py-2 font-manrope-semibold text-[15px] text-fg"
       />
-      {hasText ? (
+      {hasText && (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Clear search"
@@ -68,15 +65,6 @@ export function SearchInput({
           className="h-10 w-10 items-center justify-center rounded-full active:opacity-70"
         >
           <Icon icon={X} size={18} strokeWidth={2.2} />
-        </Pressable>
-      ) : (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voice search"
-          onPress={onMicPress}
-          className="h-10 w-10 items-center justify-center rounded-full active:opacity-70"
-        >
-          <Icon icon={Mic} size={18} strokeWidth={2.2} />
         </Pressable>
       )}
     </View>

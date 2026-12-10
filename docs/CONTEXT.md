@@ -61,7 +61,7 @@ fail or not checked.
 
 **Open questions and gaps** (decide before release; don't build without asking):
 - **Data to confirm:** "Who were the ṣaḥābā…" is assumed to be the Sahaba event's 4th lecture, with 2377 s derived from the event total. "A Country on Fire" has no duration.
-- **Share and mic:** the Event detail share button and the Search mic are visual only. Their behaviour (and the event share payload) is undecided.
+- **Event share:** the Event detail share button is visual only. Its behaviour (and the event share payload) is undecided.
 - **Lecture sharing:** Now Playing's share button (top right) opens the system share sheet with "<title> by <speaker>" and the website link `https://www.ulama-moris.org/audio/<slug>` (always www: the bare domain redirects, and iOS won't follow a redirect when checking a domain's app links). The preview card comes from that website page's meta tags. With the app installed, the link opens the app (Universal Links / App Links: `app.json` claims `www.ulama-moris.org/audio/*`, the website serves `/.well-known/apple-app-site-association` and `assetlinks.json`); without it, the website. Needs a development or store build, not Expo Go. Not handled yet: a link opened while another lecture is loaded only opens Now Playing on the loaded one (`player.tsx` loads a lecture only when nothing is loaded).
 - **App icons:** `app.json` still has Expo's default icons and Android adaptive background `#E6F4FE`. Derive them from the logo, on the ivory background.
 - **Spelling:** titles are kept exactly as on the website ("Sahaba Radiyyallahu Anhum" vs "Ṣaḥābā Radiyallāhu ’Anhum"; "Islahi" vs "Islāhi"). Don't "fix" one side; accent-insensitive search covers both.

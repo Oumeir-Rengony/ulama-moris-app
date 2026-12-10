@@ -18,17 +18,14 @@ describe('SearchInput', () => {
     expect(screen.getByPlaceholderText('Search events by name')).toBeOnTheScreen();
   });
 
-  it('shows the mic, and no clear button, while empty', async () => {
+  it('shows no clear button while empty', async () => {
     await renderWithProviders(<SearchInput value="" placeholder="Search by topic" />);
-    expect(screen.getByRole('button', { name: 'Voice search' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeOnTheScreen();
   });
 
-  it('shows the clear button, and no mic, once there is text', async () => {
+  it('shows the clear button once there is text', async () => {
     const handleClear = jest.fn();
     await renderWithProviders(<SearchInput value="sahaba" placeholder="Search by topic" onClearPress={handleClear} />);
-    expect(screen.queryByRole('button', { name: 'Voice search' })).not.toBeOnTheScreen();
-
     await fireEvent.press(screen.getByRole('button', { name: 'Clear search' }));
     expect(handleClear).toHaveBeenCalledTimes(1);
   });
