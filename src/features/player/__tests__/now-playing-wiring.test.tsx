@@ -44,12 +44,12 @@ describe('NowPlayingControls', () => {
 });
 
 describe('NowPlayingSeekBar', () => {
-  it('shows the live elapsed and remaining times', async () => {
+  it('shows the live elapsed time and the full length', async () => {
     usePlayerStore.setState({ positionSec: 965, durationSec: 2781 });
     await renderWithProviders(<NowPlayingSeekBar dataDuration="46:21" />);
 
     expect(screen.getByText('16:05')).toBeOnTheScreen();
-    expect(screen.getByText('-30:16')).toBeOnTheScreen();
+    expect(screen.getByText('46:21')).toBeOnTheScreen();
     expect(screen.getByRole('adjustable', { name: 'Seek position' })).toHaveAccessibilityValue({
       min: 0,
       max: 2781,
@@ -58,10 +58,10 @@ describe('NowPlayingSeekBar', () => {
     });
   });
 
-  it("shows the data's duration as the remaining time before the audio has loaded", async () => {
+  it("shows the data's duration as the length before the audio has loaded", async () => {
     await renderWithProviders(<NowPlayingSeekBar dataDuration="46:21" />);
     expect(screen.getByText('0:00')).toBeOnTheScreen();
-    expect(screen.getByText('-46:21')).toBeOnTheScreen();
+    expect(screen.getByText('46:21')).toBeOnTheScreen();
   });
 
   it('screen readers step by 15 seconds', async () => {

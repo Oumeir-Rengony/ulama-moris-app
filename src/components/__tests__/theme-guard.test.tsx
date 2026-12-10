@@ -102,7 +102,7 @@ const everyComponent: { name: string; element: ReactElement }[] = [
   { name: 'SectionHeader', element: <SectionHeader title="Latest lectures" /> },
   {
     name: 'SeekBar',
-    element: <SeekBar progress={0.5} elapsed="1:00" remaining="-1:00" accessibilityValue={{ min: 0, max: 120, now: 60 }} />,
+    element: <SeekBar progress={0.5} elapsed="1:00" length="2:00" accessibilityValue={{ min: 0, max: 120, now: 60 }} />,
   },
   { name: 'Spinner', element: <Spinner /> },
   { name: 'Spinner on primary', element: <Spinner color="primaryFg" /> },

@@ -7,9 +7,9 @@ import { Text } from '@/components/ui/text';
 type SeekBarProps = {
   // 0 to 1.
   progress: number;
-  // Display-ready times: "16:05" and "-30:16".
+  // Display-ready times: where it is ("16:05") and the full length ("46:21").
   elapsed: string;
-  remaining: string;
+  length: string;
   // e.g. { min: 0, max: 2781, now: 965, text: "16:05 of 46:21" }.
   accessibilityValue: AccessibilityValue;
   // A tap, or the end of a drag, at this fraction of the track (0 to 1).
@@ -78,7 +78,7 @@ export function fractionAlongTrack(x: number, trackWidth: number): number {
 // once it's done. Without it, a tap would move the thumb late, and the end of a drag would show
 // the old position for a moment before the new one. It's transient touch feedback; the real
 // position stays in the player.
-export function SeekBar({ progress, elapsed, remaining, accessibilityValue, onSeek, onAccessibilityStep }: SeekBarProps) {
+export function SeekBar({ progress, elapsed, length, accessibilityValue, onSeek, onAccessibilityStep }: SeekBarProps) {
   const [trackWidth, setTrackWidth] = useState(0);
   const [dragFraction, setDragFraction] = useState<number | null>(null);
   const [pendingFraction, setPendingFraction] = useState<number | null>(null);
@@ -194,7 +194,7 @@ export function SeekBar({ progress, elapsed, remaining, accessibilityValue, onSe
           {elapsed}
         </Text>
         <Text variant="caption" tabular className="font-manrope-semibold text-fg-muted">
-          {remaining}
+          {length}
         </Text>
       </View>
     </View>

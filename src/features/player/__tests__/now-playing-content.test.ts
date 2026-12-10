@@ -7,7 +7,7 @@ describe('nowPlayingSeekBar', () => {
     const seekBar = nowPlayingSeekBar({ positionSec: 965, durationSec: 2781, dataDuration: '46:21' });
     expect(seekBar.progress).toBeCloseTo(0.347, 3);
     expect(seekBar.elapsed).toBe('16:05');
-    expect(seekBar.remaining).toBe('-30:16');
+    expect(seekBar.length).toBe('46:21');
     expect(seekBar.accessibilityValue).toEqual({ min: 0, max: 2781, now: 965, text: '16:05 of 46:21' });
   });
 
@@ -15,14 +15,14 @@ describe('nowPlayingSeekBar', () => {
     const seekBar = nowPlayingSeekBar({ positionSec: 0, durationSec: 0, dataDuration: fullLecture.duration });
     expect(seekBar.progress).toBe(0);
     expect(seekBar.elapsed).toBe('0:00');
-    expect(seekBar.remaining).toBe('-46:21');
+    expect(seekBar.length).toBe('46:21');
     expect(seekBar.accessibilityValue).toEqual({ min: 0, max: 2781, now: 0, text: '0:00 of 46:21' });
   });
 
-  it('shows no remaining time when no length is known yet', () => {
+  it('shows no length when none is known yet', () => {
     const seekBar = nowPlayingSeekBar({ positionSec: 0, durationSec: 0, dataDuration: bareLecture.duration });
     expect(seekBar.progress).toBe(0);
-    expect(seekBar.remaining).toBe('');
+    expect(seekBar.length).toBe('');
     expect(seekBar.accessibilityValue.text).toBe('0:00 of unknown length');
   });
 });

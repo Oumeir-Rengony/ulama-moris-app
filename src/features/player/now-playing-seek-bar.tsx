@@ -33,7 +33,7 @@ export function NowPlayingSeekBar({ dataDuration }: NowPlayingSeekBarProps) {
     <SeekBar
       progress={content.progress}
       elapsed={content.elapsed}
-      remaining={content.remaining}
+      length={content.length}
       accessibilityValue={content.accessibilityValue}
       onSeek={handleSeek}
       onAccessibilityStep={handleAccessibilityStep}

@@ -8,7 +8,8 @@ import { clockLabel, clockToSeconds, longDateLabel } from '@/utils/format-time';
 export type SeekBarContent = {
   progress: number;
   elapsed: string;
-  remaining: string;
+  // The lecture's full length ("46:21"), fixed while it plays. Empty when unknown.
+  length: string;
   accessibilityValue: AccessibilityValue;
 };
 
@@ -21,7 +22,7 @@ type SeekBarInput = {
   dataDuration: string | undefined;
 };
 
-// The slider's values: progress 0–1, "16:05", "-30:16", and what screen readers announce.
+// The slider's values: progress 0–1, "16:05", "46:21", and what screen readers announce.
 export function nowPlayingSeekBar({ positionSec, durationSec, dataDuration }: SeekBarInput): SeekBarContent {
   let lengthSec = durationSec;
   if (lengthSec <= 0) {
@@ -35,18 +36,18 @@ export function nowPlayingSeekBar({ positionSec, durationSec, dataDuration }: Se
 
   const elapsed = clockLabel(positionSec);
 
-  // TODO(design): a lecture without a known duration shows no remaining time.
-  let remaining = '';
+  // TODO(design): a lecture without a known duration shows no length.
+  let length = '';
   let lengthText = 'unknown length';
   if (lengthSec > 0) {
-    remaining = `-${clockLabel(lengthSec - positionSec)}`;
-    lengthText = clockLabel(lengthSec);
+    length = clockLabel(lengthSec);
+    lengthText = length;
   }
 
   return {
     progress,
     elapsed,
-    remaining,
+    length,
     accessibilityValue: {
       min: 0,
       max: Math.floor(lengthSec),

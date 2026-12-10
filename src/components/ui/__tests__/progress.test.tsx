@@ -40,23 +40,23 @@ describe('SeekBar', () => {
 
   it('is an adjustable element with the position as its value', async () => {
     await renderWithProviders(
-      <SeekBar progress={0.35} elapsed="16:05" remaining="-30:16" accessibilityValue={accessibilityValue} />,
+      <SeekBar progress={0.35} elapsed="16:05" length="46:21" accessibilityValue={accessibilityValue} />,
     );
     const slider = screen.getByRole('adjustable', { name: 'Seek position' });
     expect(slider).toHaveAccessibilityValue(accessibilityValue);
   });
 
-  it('shows the elapsed and remaining times', async () => {
+  it('shows the elapsed time and the length', async () => {
     await renderWithProviders(
-      <SeekBar progress={0.35} elapsed="16:05" remaining="-30:16" accessibilityValue={accessibilityValue} />,
+      <SeekBar progress={0.35} elapsed="16:05" length="46:21" accessibilityValue={accessibilityValue} />,
     );
     expect(screen.getByText('16:05')).toBeOnTheScreen();
-    expect(screen.getByText('-30:16')).toBeOnTheScreen();
+    expect(screen.getByText('46:21')).toBeOnTheScreen();
   });
 
   it('clamps the fill to 0–100%', async () => {
     await renderWithProviders(
-      <SeekBar progress={2} elapsed="46:21" remaining="-0:00" accessibilityValue={accessibilityValue} />,
+      <SeekBar progress={2} elapsed="46:21" length="46:21" accessibilityValue={accessibilityValue} />,
     );
     const track = filledPart(screen.getByRole('adjustable'));
     expect(filledPart(track)).toHaveStyle({ width: '100%' });
@@ -85,7 +85,7 @@ describe('SeekBar accessibility actions', () => {
       <SeekBar
         progress={0.35}
         elapsed="16:05"
-        remaining="-30:16"
+        length="46:21"
         accessibilityValue={{ min: 0, max: 2781, now: 965, text: '16:05 of 46:21' }}
         onAccessibilityStep={handleStep}
       />,
