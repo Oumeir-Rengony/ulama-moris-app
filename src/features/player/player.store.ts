@@ -23,6 +23,8 @@ export type NowPlayingPresentation = 'closed' | 'open';
 // The part of expo-audio's status the UI needs. Written by PlayerStatusBridge only.
 export type MirroredStatus = {
   isPlaying: boolean;
+  // Waiting for audio data in order to play. Not true while paused, even when expo-audio says
+  // it is buffering then (see isBufferingToPlay in the bridge).
   isBuffering: boolean;
   isLoaded: boolean;
   positionSec: number;

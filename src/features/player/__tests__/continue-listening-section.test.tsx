@@ -97,8 +97,9 @@ describe('ContinueListeningSection', () => {
 
     await renderWithProviders(<ContinueListeningSection queue={lectures} />);
 
+    // The saved copy shows until the API answers that the lecture is gone.
     await waitFor(() => expect(fetchLectureBySlug).toHaveBeenCalledWith('removed-lecture'));
-    expect(screen.queryByText('Continue listening')).toBeNull();
+    await waitFor(() => expect(screen.queryByText('Continue listening')).toBeNull());
   });
 
   it('shows the saved lecture before the API has answered', async () => {

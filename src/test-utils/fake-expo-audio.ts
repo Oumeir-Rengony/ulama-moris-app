@@ -8,6 +8,8 @@ import { useSyncExternalStore } from 'react';
 export type FakeStatus = {
   playing: boolean;
   isBuffering: boolean;
+  // 'playing', 'paused' or 'waitingToPlayAtSpecifiedRate' (iOS), as expo-audio reports it.
+  timeControlStatus: string;
   isLoaded: boolean;
   currentTime: number;
   duration: number;
@@ -20,6 +22,7 @@ export type FakeStatus = {
 const initialStatus: FakeStatus = {
   playing: false,
   isBuffering: false,
+  timeControlStatus: 'paused',
   isLoaded: false,
   currentTime: 0,
   duration: 0,
@@ -47,6 +50,10 @@ export const fakePlayer = {
   setActiveForLockScreen: jest.fn(),
   updateLockScreenMetadata: jest.fn(),
   clearLockScreenControls: jest.fn(),
+  // The same status the hook returns, as expo-audio's player.currentStatus.
+  get currentStatus(): FakeStatus {
+    return currentStatus;
+  },
 };
 
 export const createAudioPlayer = jest.fn(() => fakePlayer);

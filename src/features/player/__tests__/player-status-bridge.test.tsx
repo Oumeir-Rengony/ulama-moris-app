@@ -240,6 +240,26 @@ describe('PlayerStatusBridge', () => {
     expect(savedPositionOf(first.slug)).toBe(444);
   });
 
+  it('a paused lecture with an empty buffer is not loading, so it can be played', async () => {
+    // iOS after a reminder tap: loaded paused, moved to its resume point, nothing buffered.
+    await renderBridge();
+    await sendStatus({ ...loadedStatus, playing: false, isBuffering: true, timeControlStatus: 'paused' });
+
+    expect(usePlayerStore.getState().isBuffering).toBe(false);
+  });
+
+  it('waiting for data after play was pressed is loading', async () => {
+    await renderBridge();
+    await sendStatus({
+      ...loadedStatus,
+      playing: false,
+      isBuffering: true,
+      timeControlStatus: 'waitingToPlayAtSpecifiedRate',
+    });
+
+    expect(usePlayerStore.getState().isBuffering).toBe(true);
+  });
+
   it('shows the real player state as soon as the app is back in front', async () => {
     await renderBridge();
     fakePlayer.playing = true;

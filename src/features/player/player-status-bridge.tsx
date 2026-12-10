@@ -40,6 +40,21 @@ function isAudioFailure(status: AudioStatus): boolean {
 }
 
 
+// Whether the player is waiting for audio data in order to play: what the players show a spinner for.
+//
+// expo-audio's isBuffering alone isn't that. On iOS it is also true for a PAUSED lecture whose
+// buffer is empty, as after loading a lecture paused and moving it to its resume point (a reminder
+// tap, a deep link). A paused player doesn't fill its buffer, so that lasts until play is pressed,
+// and the spinner, which can't be pressed, would never go away. timeControlStatus is 'paused'
+// whenever the user has paused, on iOS and on Android (where it reads 'playing' while it buffers
+// in order to play), so buffering counts only when it isn't 'paused'. Web never reports buffering.
+function isBufferingToPlay(status: { isBuffering: boolean; timeControlStatus: string }): boolean {
+  if (!status.isBuffering) {
+    return false;
+  }
+  return status.timeControlStatus !== 'paused';
+}
+
 // The one place where expo-audio's status reaches the app. Mounted once in the root layout.
 // Renders nothing.
 //
@@ -71,7 +86,7 @@ export function PlayerStatusBridge() {
 
     playerStore.applyStatus({
       isPlaying: status.playing,
-      isBuffering: status.isBuffering,
+      isBuffering: isBufferingToPlay(status),
       isLoaded: status.isLoaded,
       positionSec,
       durationSec,
@@ -151,7 +166,7 @@ export function PlayerStatusBridge() {
         const player = getPlayer();
         usePlayerStore.getState().applyStatus({
           isPlaying: player.playing,
-          isBuffering: player.isBuffering,
+          isBuffering: isBufferingToPlay(player.currentStatus),
           isLoaded: player.isLoaded,
           positionSec: player.currentTime,
           durationSec: player.duration,
