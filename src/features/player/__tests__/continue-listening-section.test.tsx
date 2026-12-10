@@ -93,12 +93,53 @@ describe('ContinueListeningSection', () => {
   });
 
   it('shows nothing when the API no longer has the last played lecture', async () => {
-    useListeningHistoryStore.getState().saveProgress({ slug: 'removed-lecture', title: 'Removed' }, 120);
+    useListeningHistoryStore.getState().saveProgress({ ...lecture, slug: 'removed-lecture', title: 'Removed' }, 120);
 
     await renderWithProviders(<ContinueListeningSection queue={lectures} />);
 
     await waitFor(() => expect(fetchLectureBySlug).toHaveBeenCalledWith('removed-lecture'));
     expect(screen.queryByText('Continue listening')).toBeNull();
+  });
+
+  it('shows the saved lecture before the API has answered', async () => {
+    useListeningHistoryStore.getState().saveProgress(lecture, 965);
+    jest.mocked(fetchLectureBySlug).mockReturnValue(new Promise(() => {}));
+
+    await renderWithProviders(<ContinueListeningSection queue={lectures} />);
+
+    expect(screen.getByText(lecture.title)).toBeOnTheScreen();
+    expect(screen.getByText('16:05')).toBeOnTheScreen();
+  });
+
+  it('plays the saved lecture before the API has answered, with no list loaded yet', async () => {
+    useListeningHistoryStore.getState().saveProgress(lecture, 965);
+    jest.mocked(fetchLectureBySlug).mockReturnValue(new Promise(() => {}));
+    await renderWithProviders(<ContinueListeningSection queue={[]} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: `Play ${lecture.title}` }));
+
+    expect(openNowPlayingFlows.openNowPlaying).toHaveBeenCalledWith(
+      expect.objectContaining({ lecture, queue: [], resumeIfPaused: true }),
+    );
+  });
+
+  it('shows the API’s copy once it has answered', async () => {
+    useListeningHistoryStore.getState().saveProgress(lecture, 965);
+    jest.mocked(fetchLectureBySlug).mockResolvedValue({ ...lecture, title: 'Edited title' });
+
+    await renderWithProviders(<ContinueListeningSection queue={lectures} />);
+
+    expect(await screen.findByText('Edited title')).toBeOnTheScreen();
+  });
+
+  it('waits for the API when the history was saved before the lecture was kept', async () => {
+    useListeningHistoryStore.getState().saveProgress(lecture, 965);
+    useListeningHistoryStore.setState({ lastPlayedLecture: null });
+    jest.mocked(fetchLectureBySlug).mockReturnValue(new Promise(() => {}));
+
+    await renderWithProviders(<ContinueListeningSection queue={lectures} />);
+
+    expect(screen.queryByText(lecture.title)).toBeNull();
   });
 
   it('opens a lecture that is not loaded, so it resumes from the saved point', async () => {

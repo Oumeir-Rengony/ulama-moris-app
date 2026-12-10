@@ -15,6 +15,22 @@ type ContinueListeningSectionProps = {
   queue: Lecture[];
 };
 
+// Which lecture the card shows. The API's copy once it has answered, because it may have been
+// edited since. Until then the copy saved when it was last played, so the card shows at launch
+// without waiting for the network (and offline). null when the API says the lecture is gone.
+function pickLectureToShow(
+  lectureFromApi: Lecture | null | undefined,
+  savedLecture: Lecture | null,
+): Lecture | null {
+  if (lectureFromApi === null) {
+    return null;
+  }
+  if (lectureFromApi !== undefined) {
+    return lectureFromApi;
+  }
+  return savedLecture;
+}
+
 // Home's Continue listening card: the last played lecture that isn't finished, with its progress.
 // Draws nothing until something has been played, or once that lecture has been finished.
 //
@@ -28,7 +44,10 @@ export function ContinueListeningSection({ queue }: ContinueListeningSectionProp
     }
     return state.progressById[state.lastPlayedSlug] ?? 0;
   });
-  const { data: lecture } = useLectureQuery(lastPlayedSlug ?? undefined);
+  // Missing (undefined) in history saved before the field existed.
+  const savedLecture = useListeningHistoryStore((state) => state.lastPlayedLecture ?? null);
+  const { data: lectureFromApi } = useLectureQuery(lastPlayedSlug ?? undefined);
+  const lecture = pickLectureToShow(lectureFromApi, savedLecture);
 
   const activeLectureSlug = usePlayerStore(selectActiveLectureSlug);
   const isPlaying = usePlayerStore((state) => state.isPlaying);

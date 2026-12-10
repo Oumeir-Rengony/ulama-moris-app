@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import type { Lecture } from '@/features/lectures/lecture.types';
+
 // What must survive a restart: where each unfinished lecture was left, and which lecture was
 // played last.
 //
@@ -9,13 +11,6 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 // EVERY `set`; `partialize` only chooses what is written, not when. The player store changes
 // four times a second while audio plays, so it must not be persisted. This store changes only
 // at checkpoints (start, pause, seek, track change, every ~10 s, app background, stop, finish).
-
-// The parts of a lecture the history keeps for the last one played. A Lecture fits.
-export type PlayedLecture = {
-  slug: string;
-  title: string;
-  duration?: string;
-};
 
 type ListeningHistoryData = {
   // Resume point in seconds, by lecture slug. Only unfinished lectures have one.
@@ -32,10 +27,14 @@ type ListeningHistoryData = {
   // null whenever lastPlayedSlug is null; the duration is also null when it's unknown.
   lastPlayedTitle: string | null;
   lastPlayedDuration: string | null;
+  // The whole lecture as it was when last played, so Continue listening can show it and play it
+  // at launch without waiting for the API. null whenever lastPlayedSlug is null, and in data
+  // saved before this field existed (the card then waits for the API, as it used to).
+  lastPlayedLecture: Lecture | null;
 };
 
 type ListeningHistorySetters = {
-  saveProgress: (lecture: PlayedLecture, positionSec: number) => void;
+  saveProgress: (lecture: Lecture, positionSec: number) => void;
   markFinished: (slug: string) => void;
 };
 
@@ -48,6 +47,7 @@ export const initialListeningHistoryState: ListeningHistoryData = {
   lastPlayedAt: null,
   lastPlayedTitle: null,
   lastPlayedDuration: null,
+  lastPlayedLecture: null,
 };
 
 export const useListeningHistoryStore = create<ListeningHistoryState>()(
@@ -75,6 +75,7 @@ export const useListeningHistoryStore = create<ListeningHistoryState>()(
             lastPlayedAt,
             lastPlayedTitle: lecture.title,
             lastPlayedDuration: lecture.duration ?? null,
+            lastPlayedLecture: lecture,
           };
         });
       },
@@ -96,6 +97,7 @@ export const useListeningHistoryStore = create<ListeningHistoryState>()(
             lastPlayedAt: null,
             lastPlayedTitle: null,
             lastPlayedDuration: null,
+            lastPlayedLecture: null,
           };
         });
       },

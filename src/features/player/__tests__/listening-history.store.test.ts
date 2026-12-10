@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import type { Lecture } from '@/features/lectures/lecture.types';
 import { initialListeningHistoryState, useListeningHistoryStore } from '@/features/player/listening-history.store';
 
 beforeEach(async () => {
@@ -7,9 +8,16 @@ beforeEach(async () => {
   await AsyncStorage.clear();
 });
 
-// A lecture as the history keeps it: slug "a" is titled "Lecture a", 10 minutes long.
-function playedLecture(slug: string) {
-  return { slug, title: `Lecture ${slug}`, duration: '10:00' };
+// Slug "a" is titled "Lecture a", 10 minutes long.
+function playedLecture(slug: string): Lecture {
+  return {
+    id: `id-${slug}`,
+    slug,
+    title: `Lecture ${slug}`,
+    duration: '10:00',
+    url: `https://example.com/${slug}.mp3`,
+    category: [],
+  };
 }
 
 async function readStoredJson() {
@@ -72,12 +80,13 @@ describe('listening history store', () => {
       lastPlayedAt: Date.parse('2026-11-13T10:00:00Z'),
       lastPlayedTitle: 'Lecture a',
       lastPlayedDuration: '10:00',
+      lastPlayedLecture: playedLecture('a'),
     });
   });
 
   it('keeps the last played lecture’s title and duration, so reminders need no network', () => {
     useListeningHistoryStore.getState().saveProgress(playedLecture('a'), 120);
-    useListeningHistoryStore.getState().saveProgress({ slug: 'b', title: 'No length known' }, 30);
+    useListeningHistoryStore.getState().saveProgress({ ...playedLecture('b'), title: 'No length known', duration: undefined }, 30);
 
     expect(useListeningHistoryStore.getState().lastPlayedTitle).toBe('No length known');
     expect(useListeningHistoryStore.getState().lastPlayedDuration).toBeNull();
@@ -114,9 +123,17 @@ describe('listening history store', () => {
     expect(useListeningHistoryStore.getState().lastPlayedAt).toBe(Date.parse('2026-11-13T12:00:00Z'));
   });
 
+  it('keeps the whole last played lecture, so Continue listening needs no network', () => {
+    useListeningHistoryStore.getState().saveProgress(playedLecture('a'), 120);
+
+    expect(useListeningHistoryStore.getState().lastPlayedLecture).toEqual(playedLecture('a'));
+  });
+
   it('forgets that time, title and duration when the last played lecture is finished', () => {
     useListeningHistoryStore.getState().saveProgress(playedLecture('a'), 120);
     useListeningHistoryStore.getState().markFinished('a');
+
+    expect(useListeningHistoryStore.getState().lastPlayedLecture).toBeNull();
 
     expect(useListeningHistoryStore.getState().lastPlayedAt).toBeNull();
     expect(useListeningHistoryStore.getState().lastPlayedTitle).toBeNull();
@@ -133,6 +150,7 @@ describe('listening history store', () => {
 
     expect(useListeningHistoryStore.getState().lastPlayedAt).toBeNull();
     expect(useListeningHistoryStore.getState().lastPlayedTitle).toBeNull();
+    expect(useListeningHistoryStore.getState().lastPlayedLecture).toBeNull();
   });
 
   it('reads them back after a restart', async () => {

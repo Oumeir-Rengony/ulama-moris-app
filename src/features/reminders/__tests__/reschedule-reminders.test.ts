@@ -1,12 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import type { Lecture } from '@/features/lectures/lecture.types';
 import { initialListeningHistoryState, useListeningHistoryStore } from '@/features/player/listening-history.store';
 import { rescheduleRemindersOnLeave } from '@/features/reminders/reschedule-reminders';
 import * as fakeNotifications from '@/test-utils/fake-expo-notifications';
 
 // The lecture as the listening history keeps it (35:48 long). The reminders are built from the
 // history alone, with no network.
-const SAMPLE_LECTURE = {
+const SAMPLE_LECTURE: Lecture = {
+  id: 'sample-lecture',
+  url: 'https://example.com/sample-lecture.mp3',
+  category: [],
   slug: 'gravity-of-talking-bad-about-the-sahaba-radiyallahu-anhum',
   title: "Gravity of Talking Bad about the Şahābā Radiyallāhu 'Anhum",
   duration: '35:48',
