@@ -54,6 +54,8 @@ type PlayerSetters = {
   startQueue: (queue: Lecture[], startIndex: number, source: QueueSource) => void;
   setCurrentIndex: (index: number | null) => void;
   applyStatus: (status: MirroredStatus) => void;
+  // A lecture starts loading: forget the previous lecture's status, so nothing shows its times.
+  resetStatusForNewLecture: (startPositionSec: number) => void;
   setHasQueueEnded: (hasQueueEnded: boolean) => void;
   setNowPlayingPresentation: (presentation: NowPlayingPresentation) => void;
   // Marks the loaded lecture as failed.
@@ -96,6 +98,19 @@ export const usePlayerStore = create<PlayerState>()((set) => ({
       isLoaded: status.isLoaded,
       positionSec: status.positionSec,
       durationSec: status.durationSec,
+    });
+  },
+
+  // Written by the engine as it loads a lecture, before the player has said anything about it.
+  // The position is where the lecture will start (its resume point, or 0). The length is unknown
+  // (0) until the audio reports it; until then the seek bar shows the lecture's listed duration.
+  resetStatusForNewLecture: (startPositionSec) => {
+    set({
+      isPlaying: false,
+      isBuffering: false,
+      isLoaded: false,
+      positionSec: startPositionSec,
+      durationSec: 0,
     });
   },
 

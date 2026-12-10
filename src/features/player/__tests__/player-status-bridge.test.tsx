@@ -72,6 +72,58 @@ describe('PlayerStatusBridge', () => {
     expect(state.isLoaded).toBe(true);
   });
 
+  it('a new lecture shows its own start at once, never the previous lecture\'s times', async () => {
+    useListeningHistoryStore.getState().saveProgress(second, 300);
+    playLecture(first, queueOfThree, latestSource);
+    await renderBridge();
+    await sendStatus({ ...loadedStatus, playing: true, currentTime: 1500 });
+
+    // The player hasn't said anything about the new lecture yet.
+    await act(async () => {
+      playLecture(second, queueOfThree, latestSource);
+    });
+
+    const state = usePlayerStore.getState();
+    expect(state.positionSec).toBe(300);
+    // Unknown until the audio reports it: the seek bar shows the listed duration meanwhile.
+    expect(state.durationSec).toBe(0);
+    expect(state.isLoaded).toBe(false);
+    expect(state.isPlaying).toBe(false);
+  });
+
+  it('keeps the resume point on screen while the player still reports 0:00', async () => {
+    useListeningHistoryStore.getState().saveProgress(second, 300);
+    playLecture(second, queueOfThree, latestSource);
+    await renderBridge();
+
+    // Loading: the player reports 0:00 and no length.
+    await sendStatus({ isLoaded: false, playing: false, currentTime: 0, duration: 0 });
+    expect(usePlayerStore.getState().positionSec).toBe(300);
+
+    // Loaded, and seeking to the resume point: still 0:00 from the player until the seek lands.
+    let finishSeek: () => void = () => {};
+    fakePlayer.seekTo.mockImplementationOnce(
+      (seconds: number) =>
+        new Promise<void>((resolve) => {
+          finishSeek = () => {
+            fakePlayer.currentTime = seconds;
+            resolve();
+          };
+        }),
+    );
+    fakePlayer.isLoaded = true;
+    await sendStatus({ ...loadedStatus, playing: false, currentTime: 0 });
+    expect(usePlayerStore.getState().positionSec).toBe(300);
+    expect(usePlayerStore.getState().durationSec).toBe(2781);
+
+    // The seek lands: from now on the player's own position shows.
+    await act(async () => {
+      finishSeek();
+    });
+    await sendStatus({ ...loadedStatus, playing: true, currentTime: 301 });
+    expect(usePlayerStore.getState().positionSec).toBe(301);
+  });
+
   it('a pause from outside the app shows in the store and saves a checkpoint', async () => {
     playLecture(first, queueOfThree, latestSource);
     await renderBridge();

@@ -6,6 +6,7 @@ import {
   failCurrentLecture,
   finishPendingResumeIfReady,
   getPlayer,
+  isWaitingForResumePoint,
   playNext,
   saveCurrentLectureAsFinished,
   saveCurrentProgress,
@@ -55,12 +56,25 @@ export function PlayerStatusBridge() {
 
   useEffect(() => {
     const playerStore = usePlayerStore.getState();
+
+    // While a lecture loads, the player's position and length aren't this lecture's yet (0:00, or
+    // the previous lecture's). Keep what the engine set when it started loading: where the lecture
+    // will start, and no length (the seek bar then shows the listed duration).
+    let positionSec = status.currentTime;
+    let durationSec = status.duration;
+    if (!status.isLoaded || isWaitingForResumePoint()) {
+      positionSec = playerStore.positionSec;
+    }
+    if (!status.isLoaded) {
+      durationSec = 0;
+    }
+
     playerStore.applyStatus({
       isPlaying: status.playing,
       isBuffering: status.isBuffering,
       isLoaded: status.isLoaded,
-      positionSec: status.currentTime,
-      durationSec: status.duration,
+      positionSec,
+      durationSec,
     });
 
     // The audio didn't load. expo-audio says so in this one update only, so the store keeps it.

@@ -61,6 +61,15 @@ type PendingResume = {
   shouldPlay: boolean;
 };
 let pendingResume: PendingResume | null = null;
+// True while the player seeks to that resume point. The player still reports 0:00 until it lands.
+let isSeekingToResumePoint = false;
+
+// True from the moment a lecture with a resume point starts loading until the player has reached
+// that point. Meanwhile the player's own position (0:00, or briefly the previous lecture's) isn't
+// where this lecture is, so PlayerStatusBridge keeps the resume point on screen instead.
+export function isWaitingForResumePoint(): boolean {
+  return pendingResume !== null || isSeekingToResumePoint;
+}
 
 export function buildLockScreenMetadata(lecture: Lecture, sourceLabel: string): AudioMetadata {
   return {
@@ -145,6 +154,8 @@ function loadCurrent(shouldPlay: boolean): void {
   player.setActiveForLockScreen(true, buildLockScreenMetadata(lecture, selectSourceLabel(state)), lockScreenOptions);
 
   const savedPositionSec = useListeningHistoryStore.getState().progressById[lecture.slug] ?? 0;
+  // Until the player reports on the new audio, the store still holds the previous lecture's times.
+  state.resetStatusForNewLecture(savedPositionSec);
   if (savedPositionSec > 0) {
     pendingResume = { positionSec: savedPositionSec, shouldPlay };
     return;
@@ -169,7 +180,12 @@ export async function finishPendingResumeIfReady(): Promise<void> {
 
   const resume = pendingResume;
   pendingResume = null;
-  await player.seekTo(resume.positionSec);
+  isSeekingToResumePoint = true;
+  try {
+    await player.seekTo(resume.positionSec);
+  } finally {
+    isSeekingToResumePoint = false;
+  }
   if (resume.shouldPlay) {
     player.play();
   }
