@@ -181,6 +181,17 @@ export function openEventFromNowPlaying(eventSlug: string): void {
   router.navigate({ pathname: '/events/[slug]', params: { slug: eventSlug } });
 }
 
+// The /player deep link (and a reminder tap) names a lecture other than the loaded one (or nothing
+// is loaded): it takes the loaded one's place. It plays only if the player was playing (or about
+// to: buffering in order to play), so the tap swaps one sound for another. Otherwise it loads
+// paused: a link never starts sound from silence. Now Playing opens next (showNowPlayingFromDeepLink),
+// or, already open, simply shows the new lecture.
+export function loadLectureFromDeepLink(lecture: Lecture): void {
+  const state = usePlayerStore.getState();
+  const wasPlaying = state.isPlaying || state.isBuffering;
+  playLecture(lecture, [lecture], { kind: 'latest' }, { autoplay: wasPlaying });
+}
+
 // The /player deep link (and a reminder tap): Now Playing opens, like every other open.
 export function showNowPlayingFromDeepLink(): void {
   const state = usePlayerStore.getState();

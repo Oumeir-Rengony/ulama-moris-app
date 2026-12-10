@@ -8,6 +8,7 @@ import {
   openEventFromNowPlaying,
   openNowPlaying,
   openNowPlayingForLoadedLecture,
+  loadLectureFromDeepLink,
   showNowPlayingFromDeepLink,
 } from '@/features/player/open-now-playing';
 import {
@@ -319,6 +320,41 @@ describe('openEventFromNowPlaying (the event pill)', () => {
     openEventFromNowPlaying('the-sahaba-radiyyallahu-anhum');
 
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe('loadLectureFromDeepLink', () => {
+  it('with nothing loaded, loads the lecture paused', () => {
+    loadLectureFromDeepLink(second);
+
+    expect(playLecture).toHaveBeenCalledWith(second, [second], { kind: 'latest' }, { autoplay: false });
+  });
+
+  it('while another lecture plays, plays the linked one in its place', () => {
+    usePlayerStore.getState().startQueue(queueOfThree, 0, latestSource);
+    usePlayerStore.setState({ isLoaded: true, isPlaying: true });
+
+    loadLectureFromDeepLink(second);
+
+    expect(playLecture).toHaveBeenCalledWith(second, [second], { kind: 'latest' }, { autoplay: true });
+  });
+
+  it('while another lecture buffers in order to play, plays the linked one too', () => {
+    usePlayerStore.getState().startQueue(queueOfThree, 0, latestSource);
+    usePlayerStore.setState({ isLoaded: true, isPlaying: false, isBuffering: true });
+
+    loadLectureFromDeepLink(second);
+
+    expect(playLecture).toHaveBeenCalledWith(second, [second], { kind: 'latest' }, { autoplay: true });
+  });
+
+  it('while another lecture is paused, loads the linked one paused', () => {
+    usePlayerStore.getState().startQueue(queueOfThree, 0, latestSource);
+    usePlayerStore.setState({ isLoaded: true, isPlaying: false });
+
+    loadLectureFromDeepLink(second);
+
+    expect(playLecture).toHaveBeenCalledWith(second, [second], { kind: 'latest' }, { autoplay: false });
   });
 });
 
