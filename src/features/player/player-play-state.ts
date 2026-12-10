@@ -1,4 +1,4 @@
-export type MiniPlayerPlayState = 'playing' | 'paused' | 'loading' | 'failed';
+export type PlayerPlayState = 'playing' | 'paused' | 'loading' | 'failed';
 
 type PlaybackFlags = {
   isLoaded: boolean;
@@ -7,14 +7,15 @@ type PlaybackFlags = {
   hasAudioFailed: boolean;
 };
 
-// Which control the mini player shows: a disabled play button when the audio didn't load, a
-// spinner while the audio loads or buffers, otherwise pause (playing) or play (everything else).
-export function pickMiniPlayerPlayState({
+// What the play/pause control of the mini player and of Now Playing shows: disabled when the
+// audio didn't load, a spinner while the audio loads or buffers, otherwise pause (playing) or play
+// (everything else).
+export function pickPlayerPlayState({
   isLoaded,
   isBuffering,
   isPlaying,
   hasAudioFailed,
-}: PlaybackFlags): MiniPlayerPlayState {
+}: PlaybackFlags): PlayerPlayState {
   if (hasAudioFailed) {
     return 'failed';
   }

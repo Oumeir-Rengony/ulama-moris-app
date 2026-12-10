@@ -2,7 +2,7 @@ import Pause from 'lucide-react-native/icons/pause';
 import Play from 'lucide-react-native/icons/play';
 import { useColorScheme } from 'nativewind';
 import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Icon } from '@/components/ui/icon';
@@ -13,8 +13,9 @@ import { useThemeColors, useThemeShadows, type SemanticColor } from '@/theme/tok
 type PlayPauseVariant = 'row' | 'rowActive' | 'hero' | 'mini' | 'nowPlaying';
 
 type PlayPauseButtonProps = {
-  // The icon to show: 'play' while paused or idle, 'pause' while playing.
-  state: 'play' | 'pause';
+  // The icon to show: 'play' while paused or idle, 'pause' while playing, a spinner while the
+  // audio loads (not pressable then: there is nothing to play or pause yet).
+  state: 'play' | 'pause' | 'loading';
   variant: PlayPauseVariant;
   // "Play {title}" / "Pause {title}" in lists; "Play" / "Pause" in the players.
   accessibilityLabel: string;
@@ -99,13 +100,21 @@ function NowPlayingButtonShape({ isPlaying }: { isPlaying: boolean }) {
 export function PlayPauseButton({ state, variant, accessibilityLabel, onPress, disabled = false }: PlayPauseButtonProps) {
   const { colorScheme } = useColorScheme();
 
+  const colors = useThemeColors();
+
   const isPlaying = state === 'pause';
+  const isLoading = state === 'loading';
   const isDark = colorScheme === 'dark';
   const variantStyle = getVariantStyle(variant, isDark);
 
   let glyph = Play;
   if (isPlaying) {
     glyph = Pause;
+  }
+
+  let content = <Icon icon={glyph} size={variantStyle.iconSize} color={variantStyle.iconColor} filled />;
+  if (isLoading) {
+    content = <ActivityIndicator size="small" color={colors[variantStyle.iconColor]} />;
   }
 
   let shape = null;
@@ -116,14 +125,17 @@ export function PlayPauseButton({ state, variant, accessibilityLabel, onPress, d
   let opacityClass = 'active:opacity-80';
   if (disabled) {
     opacityClass = 'opacity-[0.35]';
+  } else if (isLoading) {
+    // Not pressable, but not dimmed either: the audio is on its way, nothing is wrong.
+    opacityClass = '';
   }
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled: disabled || isLoading, busy: isLoading }}
+      disabled={disabled || isLoading}
       onPress={onPress}
       className={`shrink-0 items-center justify-center ${opacityClass} ${variantStyle.buttonClass}`}
     >
@@ -132,9 +144,7 @@ export function PlayPauseButton({ state, variant, accessibilityLabel, onPress, d
           absolutely positioned, and in CSS a positioned element paints over an unpositioned one
           (the bare <svg>) whatever their order. react-native-web makes every View positioned, so
           the order decides again, as it does on iOS and Android. */}
-      <View>
-        <Icon icon={glyph} size={variantStyle.iconSize} color={variantStyle.iconColor} filled />
-      </View>
+      <View>{content}</View>
     </Pressable>
   );
 }

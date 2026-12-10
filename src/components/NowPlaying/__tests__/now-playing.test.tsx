@@ -87,6 +87,23 @@ describe('PlayerControls', () => {
   });
 });
 
+describe('PlayerControls while the audio loads', () => {
+  it('shows a busy "Loading" button that cannot be pressed, and keeps the skip buttons', async () => {
+    const handleToggle = jest.fn();
+    await renderWithProviders(<PlayerControls state="loading" onTogglePress={handleToggle} />);
+
+    const loadingButton = screen.getByRole('button', { name: 'Loading' });
+    expect(loadingButton).toBeDisabled();
+    expect(loadingButton).toBeBusy();
+    expect(screen.queryByRole('button', { name: 'Play' })).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Back 15 seconds' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Forward 15 seconds' })).toBeEnabled();
+
+    await fireEvent.press(loadingButton);
+    expect(handleToggle).not.toHaveBeenCalled();
+  });
+});
+
 describe('PlayerControls when the audio did not load', () => {
   it('disables play and both skip buttons, with no "Try again"', async () => {
     const handleToggle = jest.fn();

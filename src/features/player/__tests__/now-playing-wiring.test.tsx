@@ -20,7 +20,7 @@ beforeEach(() => {
 
 describe('NowPlayingControls', () => {
   it('shows what the player reports, not what was pressed', async () => {
-    usePlayerStore.setState({ isPlaying: true });
+    usePlayerStore.setState({ isLoaded: true, isPlaying: true });
     await renderWithProviders(<NowPlayingControls />);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
@@ -33,7 +33,25 @@ describe('NowPlayingControls', () => {
     expect(screen.getByRole('button', { name: 'Play' })).toBeOnTheScreen();
   });
 
+  it('shows "Loading" until the audio has loaded, then the player\'s state', async () => {
+    usePlayerStore.setState({ isLoaded: false, isPlaying: false });
+    await renderWithProviders(<NowPlayingControls />);
+    expect(screen.getByRole('button', { name: 'Loading' })).toBeDisabled();
+
+    await act(async () => {
+      usePlayerStore.setState({ isLoaded: true, isPlaying: true });
+    });
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
+  });
+
+  it('shows "Loading" while the audio buffers', async () => {
+    usePlayerStore.setState({ isLoaded: true, isPlaying: true, isBuffering: true });
+    await renderWithProviders(<NowPlayingControls />);
+    expect(screen.getByRole('button', { name: 'Loading' })).toBeOnTheScreen();
+  });
+
   it('back and forward skip 15 seconds', async () => {
+    usePlayerStore.setState({ isLoaded: true });
     await renderWithProviders(<NowPlayingControls />);
     await fireEvent.press(screen.getByRole('button', { name: 'Back 15 seconds' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Forward 15 seconds' }));

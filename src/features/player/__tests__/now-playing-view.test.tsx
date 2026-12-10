@@ -40,7 +40,8 @@ describe('NowPlayingView', () => {
 
     expect(screen.getByLabelText('Loading lecture details')).toBeOnTheScreen();
     expect(screen.queryByRole('header', { name: queuedLecture.title })).not.toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Play' })).toBeOnTheScreen();
+    // The audio hasn't loaded either, so play/pause shows it is loading.
+    expect(screen.getByRole('button', { name: 'Loading' })).toBeOnTheScreen();
   });
 
   it('shows the detail record once it has loaded', async () => {

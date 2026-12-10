@@ -179,6 +179,7 @@ const everyComponent: { name: string; element: ReactElement }[] = [
   { name: 'LoadingFooter', element: <LoadingFooter label="Loading more lectures" /> },
   { name: 'TrackInfo', element: <TrackInfo title="Title" author="Author" topicLabel="Topic" eventTitle="Event" /> },
   { name: 'PlayerControls', element: <PlayerControls state="playing" /> },
+  { name: 'PlayerControls (loading)', element: <PlayerControls state="loading" /> },
   { name: 'ScreenTitle', element: <ScreenTitle title="Events" subtitle="11 events" /> },
   { name: 'ScreenTopBar', element: <ScreenTopBar center={<Text>Event</Text>} /> },
   { name: 'HomeHeader', element: <HomeHeader /> },

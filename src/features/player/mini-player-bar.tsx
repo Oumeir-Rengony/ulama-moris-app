@@ -4,7 +4,7 @@ import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
 import { MiniPlayer } from '@/components/MiniPlayer';
 
 import { toggle } from './audio-engine';
-import { pickMiniPlayerPlayState } from './mini-player-play-state';
+import { pickPlayerPlayState } from './player-play-state';
 import { MiniPlayerProgressLine } from './mini-player-progress-line';
 import { dismissMiniPlayer, openNowPlayingForLoadedLecture } from './open-now-playing';
 import { BAR_TAP_MAX_DISTANCE } from './player-motion-config';
@@ -88,7 +88,7 @@ export function MiniPlayerBar({ onHeightChange, onThumbnailSlotChange }: MiniPla
       <MiniPlayer
         title={lecture.title}
         author={lecture.author}
-        playState={pickMiniPlayerPlayState({
+        playState={pickPlayerPlayState({
           isLoaded,
           isBuffering,
           isPlaying,
