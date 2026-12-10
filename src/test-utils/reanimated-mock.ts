@@ -58,6 +58,16 @@ function withSpring<Value>(toValue: Value, _config?: unknown, callback?: (finish
   return { isFakeAnimation: true, toValue, callback };
 }
 
+// The spinner turns forever. Here it rests where one turn ends.
+function withRepeat<Value>(animation: FakeAnimation<Value>): FakeAnimation<Value> {
+  return animation;
+}
+
+// Nothing runs in tests, so there is nothing to stop.
+function cancelAnimation(): void {}
+
+const ReduceMotion = { System: 'system', Always: 'always', Never: 'never' };
+
 function withDelay<Value>(_delayMs: number, animation: FakeAnimation<Value>): FakeAnimation<Value> {
   return animation;
 }
@@ -88,6 +98,7 @@ function interpolateColor(_value: number, _input: number[], output: string[]): s
 const Extrapolation = { CLAMP: 'clamp', EXTEND: 'extend', IDENTITY: 'identity' };
 
 const Easing = {
+  linear: (t: number) => t,
   bezier: () => () => 0,
   out: () => () => 0,
   inOut: () => () => 0,
@@ -115,6 +126,7 @@ const Animated = {
 
 export default Animated;
 export {
+  cancelAnimation,
   Easing,
   Extrapolation,
   layoutAnimation as FadeIn,
@@ -122,12 +134,14 @@ export {
   interpolate,
   interpolateColor,
   makeMutable,
+  ReduceMotion,
   useAnimatedKeyboard,
   useAnimatedReaction,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withDelay,
+  withRepeat,
   withSequence,
   withSpring,
   withTiming,

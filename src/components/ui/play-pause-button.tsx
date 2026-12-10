@@ -2,10 +2,11 @@ import Pause from 'lucide-react-native/icons/pause';
 import Play from 'lucide-react-native/icons/play';
 import { useColorScheme } from 'nativewind';
 import { useEffect } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Icon } from '@/components/ui/icon';
+import { Spinner } from '@/components/ui/spinner';
 import { useThemeColors, useThemeShadows, type SemanticColor } from '@/theme/tokens';
 
 // Its own component, with explicit variants, because the size, fill and icon colour change with
@@ -100,8 +101,6 @@ function NowPlayingButtonShape({ isPlaying }: { isPlaying: boolean }) {
 export function PlayPauseButton({ state, variant, accessibilityLabel, onPress, disabled = false }: PlayPauseButtonProps) {
   const { colorScheme } = useColorScheme();
 
-  const colors = useThemeColors();
-
   const isPlaying = state === 'pause';
   const isLoading = state === 'loading';
   const isDark = colorScheme === 'dark';
@@ -114,7 +113,7 @@ export function PlayPauseButton({ state, variant, accessibilityLabel, onPress, d
 
   let content = <Icon icon={glyph} size={variantStyle.iconSize} color={variantStyle.iconColor} filled />;
   if (isLoading) {
-    content = <ActivityIndicator size="small" color={colors[variantStyle.iconColor]} />;
+    content = <Spinner size={variantStyle.iconSize} color={variantStyle.iconColor} />;
   }
 
   let shape = null;

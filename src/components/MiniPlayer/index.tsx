@@ -1,13 +1,14 @@
 import X from 'lucide-react-native/icons/x';
 import { useColorScheme } from 'nativewind';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, View, type AccessibilityActionEvent } from 'react-native';
+import { View, type AccessibilityActionEvent } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 import { PlayPauseButton } from '@/components/ui/play-pause-button';
+import { Spinner } from '@/components/ui/spinner';
 import { Text } from '@/components/ui/text';
-import { useThemeColors, useThemeShadows, type SemanticColor } from '@/theme/tokens';
+import { useThemeShadows, type SemanticColor } from '@/theme/tokens';
 
 import { miniPlayer } from './tokens';
 
@@ -67,7 +68,6 @@ export function MiniPlayer({
   }
 
   const { colorScheme } = useColorScheme();
-  const colors = useThemeColors();
   const shadows = useThemeShadows();
 
   // Same colour as miniPlayer.fg: inverse-fg on the light bar, emphasis-fg on the dark bar.
@@ -105,7 +105,7 @@ export function MiniPlayer({
     // TODO(design): the loading look isn't designed. A small spinner where play/pause sits.
     toggleControl = (
       <View accessible accessibilityLabel="Loading" className="h-touch w-touch items-center justify-center">
-        <ActivityIndicator size="small" color={colors[iconColor]} />
+        <Spinner size={20} color={iconColor} />
       </View>
     );
   }
